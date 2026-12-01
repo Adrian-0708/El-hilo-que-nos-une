@@ -910,6 +910,13 @@ button.link { padding: 0; border: 0; background: none; font: inherit; cursor: po
 .modal .input { padding: .62em .9em; }
 .modal .check { font-size: .9rem; }
 .modal .btn--block { padding-block: .75em; }
+/* «Continuar con Google»: separador «o» y el botón (lo dibuja Google dentro de [data-google-btn]) */
+.auth__google { display: grid; gap: 12px; justify-items: center; }
+.auth__google-btn { min-height: 44px; }
+.auth__or { display: flex; align-items: center; gap: 12px; width: 100%; color: var(--muted); font-size: .85rem; }
+.auth__or::before, .auth__or::after { content: ""; flex: 1; border-top: 1.5px dashed var(--line); }
+/* Mientras se piden las casillas de la cuenta nueva, el botón de Google sobra */
+#panel-google:not([hidden]) ~ .auth__google { display: none; }
 @media (max-width: 760px) {
   .auth { grid-template-columns: 1fr; min-height: 0; }
   .auth__art { display: none; }
