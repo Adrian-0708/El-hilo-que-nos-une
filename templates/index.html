@@ -138,15 +138,12 @@
         </div>
 
         <!-- ===== FLYER =====
-             Para poner el flyer, sustituir el <div class="hero__flyer-empty"> por:
-             <img src="../static/img/flyer.jpg" th:src="@{/img/flyer.jpg}" alt="Flyer del concurso El hilo que nos une" width="1240" height="1754">
-             (proporción A4 vertical; si el flyer tiene otra, cambiar aspect-ratio en .hero__flyer) -->
+             static/img/flyer.jpg (proporción A4 vertical; si el flyer tiene otra, cambiar aspect-ratio en .hero__flyer).
+             Al pulsarlo se descarga el flyer. -->
         <figure class="hero__flyer reveal" style="--rd:.12s">
-          <div class="hero__flyer-empty">
-            <svg class="icon"><use href="#i-file"/></svg>
-            <strong>Espacio para el flyer</strong>
-            <small>A4 vertical · static/img/flyer.jpg</small>
-          </div>
+          <a class="hero__flyer-link" href="../static/img/flyer.jpg" th:href="@{/img/flyer.jpg}" download="flyer-el-hilo-que-nos-une.jpg" aria-label="Descargar el flyer del concurso">
+            <img src="../static/img/flyer.jpg" th:src="@{/img/flyer.jpg}" alt="Flyer del I Concurso Jersey Navideño El hilo que nos une: ¡Póntelo, presume y gana! Escanea el QR, sube tu jersey y gana. 6 de diciembre, 10:00, en Victoria FP. Colabora La Rondeña." width="842" height="1191" decoding="async" fetchpriority="high">
+          </a>
         </figure>
       </div>
     </section>
