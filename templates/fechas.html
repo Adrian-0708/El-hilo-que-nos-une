@@ -178,14 +178,19 @@
   </main>
 
   <!-- ===== PIE =====
-       Logo Victoria FP y redes · Contacto · Patrocinadores (todo alineado a la izquierda).
+       Logo Victoria FP + patrocinadores y redes · Contacto (todo alineado a la izquierda).
        Para añadir otro patrocinador, copiar el <a class="sponsor"> con su web y su logo (static/img/patrocinadores/). -->
   <footer class="site-footer">
     <div class="container footer__grid">
       <div class="footer__brand">
-        <img class="footer__logo" src="../static/img/logo-victoria.png" th:src="@{/img/logo-victoria.png}" alt="Victoria FP" width="300" height="210" loading="lazy" decoding="async">
+        <div class="footer__logos">
+          <img class="footer__logo" src="../static/img/logo-victoria.png" th:src="@{/img/logo-victoria.png}" alt="Victoria FP" width="300" height="210" loading="lazy" decoding="async">
+          <a class="sponsor" href="https://www.ladulceriadelarondena.com/" target="_blank" rel="noopener" aria-label="Patrocinador: La Dulcería de La Rondeña">
+            <img class="logo-white" src="../static/img/patrocinadores/la-rondena.png" th:src="@{/img/patrocinadores/la-rondena.png}" alt="La Dulcería de La Rondeña" width="894" height="521" loading="lazy" decoding="async">
+          </a>
+        </div>
         <div class="footer__social">
-          <a href="https://www.instagram.com/victoriafp/" target="_blank" rel="noopener" aria-label="Instagram"><svg class="icon"><use href="#i-instagram"/></svg></a>
+          <a href="https://www.instagram.com/victoriainstitutefp/" target="_blank" rel="noopener" aria-label="Instagram"><svg class="icon"><use href="#i-instagram"/></svg></a>
           <a href="https://www.tiktok.com/@victoria_fp_institute" target="_blank" rel="noopener" aria-label="TikTok"><svg class="icon"><use href="#i-tiktok"/></svg></a>
           <a href="https://wa.me/34601568976" target="_blank" rel="noopener" aria-label="WhatsApp"><svg class="icon"><use href="#i-whatsapp"/></svg></a>
         </div>
@@ -204,12 +209,6 @@
             <li><svg class="icon"><use href="#i-globe"/></svg><a href="https://victoriafp.com/" target="_blank" rel="noopener">victoriafp.com</a></li>
           </ul>
         </div>
-      </div>
-
-      <div class="sponsors">
-        <a class="sponsor" href="https://www.ladulceriadelarondena.com/" target="_blank" rel="noopener" aria-label="Patrocinador: La Dulcería de La Rondeña">
-          <img class="logo-white" src="../static/img/patrocinadores/la-rondena.png" th:src="@{/img/patrocinadores/la-rondena.png}" alt="La Dulcería de La Rondeña" width="894" height="521" loading="lazy" decoding="async">
-        </a>
       </div>
     </div>
 

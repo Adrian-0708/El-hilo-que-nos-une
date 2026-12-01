@@ -469,12 +469,12 @@ body { font-size: 1rem; }
 
 .socials { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .social-btn {
-  display: inline-flex; align-items: center; gap: .55em; padding: .6em 1.1em;
+  display: inline-grid; place-items: center; padding: .7em;
   border-radius: 999px; background: var(--green); color: var(--cream);
-  text-decoration: none; font-weight: 600; font-size: .95rem; transition: background .2s;
+  font-size: .95rem; transition: background .2s;
 }
 .social-btn:hover { background: var(--green-deep); }
-.social-btn .icon { width: 1.15em; height: 1.15em; }
+.social-btn .icon { width: 1.5em; height: 1.5em; }
 
 .form-panel { padding: clamp(24px, 4vw, 44px); position: sticky; top: calc(var(--header-h) + 20px); }
 @media (max-width: 960px) { .participate { grid-template-columns: 1fr; } .form-panel { position: relative; top: auto; } }
@@ -668,9 +668,10 @@ body { font-size: 1rem; }
    ========================================================= */
 .site-footer { position: relative; background: var(--green-deep); color: rgba(255, 246, 229, .86); margin-top: clamp(64px, 9vw, 120px); }
 main:has(> .sponsor-band:last-child) + .site-footer { margin-top: 0; }
-.footer__grid { display: grid; grid-template-columns: 1fr 1.3fr auto; gap: 48px; align-items: start; padding-block: 60px 48px; }
+.footer__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; padding-block: 60px 48px; }
 .footer__brand { display: grid; gap: 26px; justify-items: start; }
-.footer__logo { width: 150px; }
+.footer__logos { display: flex; flex-wrap: wrap; align-items: center; gap: 16px clamp(14px, 4vw, 28px); }
+.footer__logo { width: clamp(104px, 33vw, 150px); }
 .footer__center { display: grid; justify-items: start; }
 .footer__social { display: flex; flex-wrap: wrap; gap: 16px; }
 .footer__social a {
@@ -686,8 +687,7 @@ main:has(> .sponsor-band:last-child) + .site-footer { margin-top: 0; }
 .footer__contact .icon { width: 22px; height: 22px; color: var(--gold); margin-top: 2px; }
 .footer__contact a { text-decoration: none; line-height: 1.55; }
 .footer__contact a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
-.sponsors { display: grid; gap: 14px; justify-items: start; }
-.sponsor { display: block; width: 190px; margin-left: -10px; padding: 10px; border-radius: 12px; transition: background .2s; }
+.sponsor { display: block; width: clamp(136px, 43vw, 190px); padding: 10px; border-radius: 12px; transition: background .2s; }
 .sponsor:hover { background: rgba(255, 246, 229, .06); }
 .footer__bottom { display: flex; padding-block: 22px 30px; border-top: 1px dashed rgba(255, 246, 229, .18); }
 .footer__links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
@@ -858,7 +858,7 @@ button.link { padding: 0; border: 0; background: none; font: inherit; cursor: po
 .admin-bar__user { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: .92rem; color: var(--muted); }
 .admin-bar__user .icon { width: 18px; height: 18px; }
 
-.admin { display: grid; gap: 28px; padding-block: 36px 90px; }
+.admin { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 36px 90px; }
 .admin__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; }
 .admin__head > div { display: grid; gap: 10px; }
 .admin-stats { list-style: none; display: flex; gap: 12px; }
