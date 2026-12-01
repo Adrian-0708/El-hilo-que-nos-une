@@ -2,9 +2,9 @@
 
 Web del concurso de fotografía de jerséis navideños organizado por **Victoria FP** (Victoria Institute of Technology), con el dulce apoyo de **La Rondeña**.
 
-Cada participante sube una foto de su jersey por delante y otra por detrás. Después vota el público y un jurado elige al resto de ganadores. Hay cuatro categorías y cada ganador se lleva un lote de polvorones de La Rondeña.
+Cada participante sube una foto de su jersey por delante y otra por detrás. Después vota el público y un jurado elige al resto de ganadores. Hay cuatro categorías y cada ganador se lleva un lote de polvorones de La Rondeña. El día de la entrega, además, se sortea un quinto lote entre los asistentes que lleven jersey navideño.
 
-> **Estado:** el **frontend** está terminado (plantillas Thymeleaf, estilos y JavaScript de interfaz). El **backend en Spring Boot** está por hacer. Las plantillas ya tienen las rutas y los datos que el backend tendrá que darles (ver [Integración con Spring Boot](#integración-con-spring-boot)).
+> **Estado:** el **frontend** está terminado y adaptado a móvil (plantillas Thymeleaf, estilos y JavaScript de interfaz). El **backend en Spring Boot** está por hacer. Las plantillas ya tienen las rutas y los datos que el backend tendrá que darles (ver [Integración con Spring Boot](#integración-con-spring-boot)).
 
 ---
 
@@ -31,13 +31,19 @@ Todas las fechas son de diciembre de 2026, en horario peninsular español.
 | **Votación popular** | Del 10 (12:00 h) al 13 de diciembre (12:00 h) | El público vota: un voto por persona. |
 | **Jurado** | Del 13 al 14 de diciembre (12:00 h) | El jurado elige a los otros tres ganadores. |
 | **Aviso** | 14 de diciembre, desde las 12:00 h | Se avisa en privado a las cuatro personas seleccionadas. |
-| **Entrega** | 16 de diciembre, 11:30 h | Entrega de premios y sorteo presencial en Victoria FP. |
+| **Entrega** | Miércoles 16 de diciembre, 11:30 h | Entrega de premios, anuncio de las categorías y sorteo presencial en Victoria FP. |
 
-**Categorías:** El más navideño, El más creativo u original y El más extravagante (jurado), y El favorito del público (votación).
+**Categorías:** El más navideño, El más creativo u original y El más extravagante (jurado), y El favorito del público (votación). Primero se decide el favorito del público y después el jurado elige a los otros tres entre las candidaturas restantes: cada participante solo puede ganar una categoría.
 
-Para **presentar un jersey** o **votar** hay que tener cuenta. El resto de la web se puede ver sin sesión. Las bases completas están en `templates/bases.html` y en `static/docs/bases-concurso.pdf`.
+**Requisitos para participar:**
 
-**Solo mayores de 18 años.** Al crear la cuenta hay que marcar «Soy mayor de 18 años». Marcarla equivale a declarar que se tienen y la organización lo da por cierto; si se descubre que un menor la ha marcado, se le retira la participación. Además, la organización puede retirar cualquier foto en la que, a su juicio, aparezca un menor.
+- **Solo mayores de 18 años.** Al crear la cuenta hay que marcar «Soy mayor de 18 años». Marcarla equivale a declarar que se tienen y la organización lo da por cierto; si se descubre que un menor la ha marcado, se le retira la participación. Además, la organización puede retirar cualquier foto en la que, a su juicio, aparezca un menor.
+- **Seguir las dos cuentas de Victoria FP:** [Instagram @victoriafp](https://www.instagram.com/victoriafp/) y [TikTok @victoria_fp_institute](https://www.tiktok.com/@victoria_fp_institute). La organización lo comprueba y, si no se siguen ambas, la candidatura queda descalificada.
+- Para **presentar un jersey** o **votar** hay que tener cuenta. El resto de la web se puede ver sin sesión.
+
+**Sorteo presencial:** durante la entrega se sortea un quinto lote de polvorones, igual al de los ganadores. Puede participar gratis cualquier asistente que lleve puesto un jersey navideño; la inscripción se hace en el propio acto con una papeleta numerada, y la persona premiada debe estar presente.
+
+Las bases completas están en `templates/bases.html` y en `static/docs/bases-concurso.pdf`.
 
 ---
 
@@ -56,9 +62,9 @@ Para **presentar un jersey** o **votar** hay que tener cuenta. El resto de la we
 | `recuperar.html` | `/recuperar` | «¿Has olvidado la contraseña?»: pide el correo y muestra «Revisa tu correo». |
 | `restablecer.html` | `/restablecer?token=…` | Enlace del correo de recuperación: contraseña nueva y mensaje «¡Contraseña cambiada!». |
 | `admin-login.html` | `/admin/login` | Acceso al panel con usuario y contraseña. |
-| `admin.html` | `/admin` | Panel de administración: elegir ganadores y borrar jerséis (con confirmación). |
+| `admin.html` | `/admin` | Panel de administración: buscador por participante o nº, elegir ganadores y borrar jerséis (con confirmación). |
 
-Todas las páginas públicas comparten la cabecera con el menú y el botón **Entrar**, la ventana de iniciar sesión / crear cuenta, el menú de usuario, las guirnaldas de los márgenes y el pie con el contacto de Victoria FP y el patrocinador. Las dos páginas de administración tienen su propia cabecera.
+Todas las páginas públicas comparten la cabecera con el menú y el botón **Entrar**, la ventana de iniciar sesión / crear cuenta, el menú de usuario, las guirnaldas de los márgenes y el pie con el contacto de Victoria FP, sus redes y el patrocinador. Las dos páginas de administración tienen su propia cabecera.
 
 ---
 
@@ -67,6 +73,11 @@ Todas las páginas públicas comparten la cabecera con el menú y el botón **En
 - **Colores:** fondo `#FFF6E5`, verde `#004724` y rojo `#990000` (variables en `:root` de `static/css/styles.css`).
 - **Tipografía:** [Lilita One](https://fonts.google.com/specimen/Lilita+One) en títulos y números (la más parecida a la del logo) y [Montserrat](https://fonts.google.com/specimen/Montserrat) en el texto (la del subtítulo del logo). Ambas de Google Fonts.
 - **Motivo:** el *hilo*. Tarjetas con borde cosido, un hilo rojo que se dibuja al hacer scroll y guirnaldas de abeto que caen por los márgenes al cargar la página.
+- **Adaptada a móvil:**
+  - En la portada, el flyer aparece justo antes de los botones Participar y Votar.
+  - En la banda del patrocinador, la foto de la caja del premio va encima del logo de La Rondeña.
+  - El hilo separador mantiene sus proporciones en pantallas estrechas (sin aplastar el lazo) y engorda el trazo para que se vea igual de grueso.
+  - En las bases (hasta 640 px), el calendario pasa a ser una línea de tiempo con un hilo rojo cosido, las fases numeradas y la fecha en una etiqueta; la tabla de categorías se convierte en tarjetas con borde cosido.
 - **Sin frameworks:** HTML con Thymeleaf, CSS propio y JavaScript puro, sin dependencias.
 - **Accesibilidad:** se respeta `prefers-reduced-motion`, ventanas con `<dialog>`, pestañas y menús con atributos ARIA, y cierre con `Esc`.
 
@@ -75,10 +86,10 @@ Todas las páginas públicas comparten la cabecera con el menú y el botón **En
 ## Estructura del proyecto
 
 ```
-Jerseys-Navidad/
+El-hilo-que-nos-une/
 ├── static/
 │   ├── css/
-│   │   └── styles.css                  # Todos los estilos
+│   │   └── styles.css                  # Todos los estilos (incluida la versión móvil)
 │   ├── js/
 │   │   └── main.js                     # Interacciones de la interfaz
 │   ├── docs/
@@ -122,6 +133,8 @@ Al montar el backend, `static/` y `templates/` van en `src/main/resources/static
 No hace falta Spring para ver el diseño: basta con **abrir cualquier HTML de `templates/` en el navegador** o usar Live Server.
 
 Sin servidor (`file://` o Live Server en el puerto 5500), `main.js` simula la sesión: cualquier inicio de sesión o registro «entra» y se guarda en `localStorage`, y cerrar sesión la borra.
+
+Para ver la versión móvil, abrir las herramientas de desarrollo del navegador (`F12`) y activar la vista de dispositivo (`Ctrl + Shift + M`).
 
 > Las rutas a CSS, JS e imágenes usan `th:href` y `th:src`, y también llevan `href` y `src` relativos para que funcionen al abrir los archivos sin servidor.
 
@@ -182,7 +195,7 @@ Esto es lo que las plantillas esperan del backend.
 | `verificada` / `enviado` / `cambiada` | Verificar, recuperar, restablecer | `true` muestra el mensaje de éxito de cada página |
 | `mensaje` / `error` | Participar, votar, admin, cuenta | Avisos de éxito o error tras un envío |
 
-Los jerséis **no tienen nombre**: se identifican por su nº (`id`). Una cuenta puede subir hasta 3, así que en el panel se distinguen por nº, fecha y fotos. Cada participante (`autorId`) solo puede ganar una categoría: el panel lo avisa, pero conviene comprobarlo también en el servidor.
+Los jerséis **no tienen nombre**: se identifican por su nº (`id`). En el panel se distinguen por nº, fecha de subida y fotos, y el buscador filtra por nombre del participante o por nº. Cada participante (`autorId`) solo puede ganar una categoría: el panel lo avisa, pero conviene comprobarlo también en el servidor.
 
 ### Detalles de la integración
 
@@ -191,17 +204,17 @@ Los jerséis **no tienen nombre**: se identifican por su nº (`id`). Una cuenta 
 - Si el login falla (`?error`), la ventana se abre sola con el aviso (`data-auto-open`).
 - El enlace «¿Has olvidado la contraseña?» de la ventana de entrar lleva a `/recuperar`.
 - `/admin` debe estar protegido con el rol ADMIN; sin sesión, Spring Security redirige a `/admin/login` (`?error` si falla, `?logout` al salir).
-- En el panel, «Borrar» pide confirmación en una ventana antes de enviar.
+- En el panel, «Borrar» pide confirmación en una ventana antes de enviar, y el buscador (`data-admin-search`) oculta las tarjetas que no coinciden.
 - La cuenta atrás de `fechas.html` cambia de fase sola según el calendario (`FASES` en `main.js`) y la línea de tiempo marca los hitos pasados y el siguiente según su `data-date`.
 
 ---
 
 ## Personalización
 
-- **Flyer de la portada:** guardar la imagen como `static/img/flyer.jpg` y sustituir el bloque `hero__flyer-empty` de `index.html` por la etiqueta `<img>` que hay en el comentario. Está pensado para A4 vertical.
+- **Flyer de la portada:** guardar la imagen como `static/img/flyer.jpg` y sustituir el bloque `hero__flyer-empty` de `index.html` por la etiqueta `<img>` que hay en el comentario. Está pensado para A4 vertical; si tiene otra proporción, cambiar `aspect-ratio` en `.hero__flyer`.
 - **Fechas:** en `FASES` (`main.js`) y en los `data-date` de `fechas.html`.
 - **Añadir un patrocinador:** copiar el bloque `<a class="sponsor">` del pie de cada plantilla, con su web, y guardar el logo en `static/img/patrocinadores/`.
-- **Colores y estilos:** en `static/css/styles.css`.
+- **Colores y estilos:** en `static/css/styles.css`. Los ajustes para móvil están en los bloques `@media (max-width: …)` de cada sección.
 
 ---
 
@@ -214,11 +227,12 @@ Los jerséis **no tienen nombre**: se identifican por su nº (`id`). Una cuenta 
 - [ ] Añadir el flyer a la portada
 - [ ] Decidir si el registro pide teléfono (las bases lo exigen para inscribirse)
 - [ ] Decidir qué foto se ve en la galería: la candidatura sube dos (`fotoDelantera` y `fotoTrasera`), pero `votar.html` solo muestra una (`imagenDelanteraUrl`)
+- [ ] Aclarar cuántas candidaturas puede presentar cada cuenta: la portada dice «Una foto por persona», pero el panel de administración admite hasta 3 jerséis por cuenta
 
 ---
 
 ## Organiza
 
-**Victoria FP** · Victoria Institute of Technology · [victoriafp.com](https://victoriafp.com)
+**Victoria FP** · Victoria Institute of Technology · [victoriafp.com](https://victoriafp.com) · [Instagram](https://www.instagram.com/victoriafp/) · [TikTok](https://www.tiktok.com/@victoria_fp_institute)
 
 Con el dulce apoyo de **La Rondeña**
