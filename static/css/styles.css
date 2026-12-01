@@ -295,9 +295,17 @@ body { font-size: 1rem; }
 .hero__flyer-empty small { font-size: .82rem; }
 
 @media (max-width: 880px) {
-  .hero__grid { grid-template-columns: 1fr; }
+  .hero__grid { grid-template-columns: 1fr; gap: 20px; justify-items: start; }
   .hero__title span { display: inline; white-space: normal; }
   .hero__flyer { justify-self: center; width: min(100%, 380px); height: auto; transform: none; }
+  /* Móvil: el flyer va justo antes de los botones Participar / Votar */
+  .hero__text { display: contents; }
+  .hero__text > .eyebrow { order: 1; }
+  .hero__title { order: 2; }
+  .hero .lead { order: 3; }
+  .hero__flyer { order: 4; margin-block: 6px; }
+  .hero__actions { order: 5; margin-top: 0; }
+  .hero__countdown { order: 6; }
 }
 
 /* =========================================================
@@ -410,7 +418,17 @@ body { font-size: 1rem; }
 .prize-photo { position: relative; padding: 14px; background: var(--paper); border-radius: var(--radius); transform: rotate(-2deg); box-shadow: 0 40px 70px -40px rgba(0, 0, 0, .7); }
 .prize-photo img { border-radius: calc(var(--radius) - 8px); width: 100%; }
 .prize-photo .tag { position: absolute; top: -14px; right: 22px; transform: rotate(4deg); box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .5); }
-@media (max-width: 860px) { .sponsor-band__grid { grid-template-columns: 1fr; } .prize-photo { max-width: 520px; } }
+@media (max-width: 860px) {
+  .sponsor-band__grid { grid-template-columns: 1fr; gap: 20px; justify-items: start; }
+  .prize-photo { max-width: 520px; width: 100%; }
+  /* Móvil: la foto de la caja va encima del logo de La Rondeña */
+  .sponsor-band__text { display: contents; }
+  .sponsor-band__text > .eyebrow { order: 1; }
+  .sponsor-band__text > h2 { order: 2; }
+  .sponsor-band__text > p { order: 3; }
+  .prize-photo { order: 4; justify-self: center; margin-block: 22px 14px; }
+  .sponsor-band__logo { order: 5; justify-self: center; }
+}
 
 /* =========================================================
    CABECERA DE PÁGINAS INTERIORES
@@ -955,6 +973,15 @@ form[data-winners] { display: flex; }
 /* El hilo pasa por encima de las guirnaldas. */
 .thread { position: relative; z-index: 2; }
 .thread--hero { margin-top: clamp(-24px, -2vw, 0px); }
+/* Pantallas estrechas: el hilo mantiene sus proporciones (sin el lazo aplastado)
+   y el trazo se compensa para que siga viéndose del mismo grosor. */
+@media (max-width: 880px) {
+  .thread { height: auto; aspect-ratio: 1200 / 56; margin-block: 8px; }
+  .thread path { stroke-width: 3.4; }
+  .thread--hero { margin-top: 8px; }
+}
+@media (max-width: 600px) { .thread path { stroke-width: 5.2; } }
+@media (max-width: 420px) { .thread path { stroke-width: 6.6; } }
 .footer__logo { filter: brightness(0) invert(1); }
 
 /* =========================================================
