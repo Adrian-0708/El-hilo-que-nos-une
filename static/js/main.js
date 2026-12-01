@@ -166,7 +166,7 @@
      VENTANA ENTRAR / CREAR CUENTA
      ========================================================= */
   const isStatic = location.protocol === "file:" ||
-    (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && location.port === "5500");
+    (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && (location.port === "5500" || location.port === "8765"));
   const dlg = document.getElementById("auth");
   const authCopy = {
     login:    ["¡Hola de nuevo!", "Entra para presentar tu jersey y votar."],
@@ -309,7 +309,7 @@
   // el mismo que GOOGLE_CLIENT_ID del backend. Vacío = no se enseña el botón.
   const GOOGLE_CLIENT_ID = "859593160770-p0pfcnfdcrtg8mtmo0v559dk6ivsqmpm.apps.googleusercontent.com";
   // Con Live Server (puerto 5500) el backend está en el 8080; publicado, en el mismo dominio (/api/…).
-  const API = location.port === "5500" ? "http://localhost:8080" : "";
+  const API = (location.port === "5500" || location.port === "8765") ? "http://localhost:8080" : "";
 
   /* Sesión de la API: el JWT y los datos del usuario, en sessionStorage (se borra al cerrar la pestaña). */
   const leerSesion = () => {
@@ -434,7 +434,7 @@
   if (dlg) dlg.addEventListener("close", () => avisoGoogle(""));
 
   // El script de Google solo se carga si hay ID de cliente (y no desde file://, que Google no admite)
-  if (googleBox && GOOGLE_CLIENT_ID && location.protocol !== "file:") {
+  if (googleBox && location.port !== "8765" && GOOGLE_CLIENT_ID && location.protocol !== "file:") {
     const gsi = document.createElement("script");
     gsi.src = "https://accounts.google.com/gsi/client";
     gsi.async = true;
@@ -599,3 +599,5 @@
     map.forEach((_, sec) => spy.observe(sec));
   }
 })();
+
+
