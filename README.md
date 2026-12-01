@@ -233,6 +233,6 @@ Los jerséis **no tienen nombre**: se identifican por su nº (`id`). En el panel
 
 ## Organiza
 
-**Victoria FP** · Victoria Institute of Technology · [victoriafp.com](https://victoriafp.com) · [Instagram](https://www.instagram.com/victoriafp/) · [TikTok](https://www.tiktok.com/@victoria_fp_institute)
+**Victoria FP** · Victoria Institute of Technology · [victoriafp.com](https://victoriafp.com) · [Instagram](https://www.instagram.com/victoriainstitutefp/) · [TikTok](https://www.tiktok.com/@victoria_fp_institute)
 
 Con el dulce apoyo de **La Rondeña**
