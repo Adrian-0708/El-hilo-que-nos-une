@@ -56,12 +56,16 @@
   </svg>
 
   <!-- ===== PANEL DE ADMINISTRACIÓN =====
+       AHORA: lo rellena main.js con la API (/api/admin/**, token de un ADMIN). No hay acceso propio: se entra con
+       «Entrar» de la web y la cuenta de admin viene aquí sola. Sin sesión, o si caduca, vuelve a la portada con la
+       ventana de entrar abierta (index.html?entrar). «Ver la web» lleva a la portada; desde allí, «Panel admin»
+       vuelve aquí. Lo que sigue describe el diseño original con Thymeleaf:
        GET /admin (solo rol ADMIN; sin sesión, Spring Security redirige a /admin/login).
        Modelo: ${jerseys} (id, autor, autorId, autorEmail, imagenDelanteraUrl, imagenTraseraUrl, votos, fechaSubida).
                Los jerséis no tienen nombre: se identifican por participante + nº (id) + fecha. Una cuenta puede tener hasta 3.
                ${totalVotos}, ${ganadores} (navideno, creativo, extravagante, publico: id del jersey o null),
                ${masVotado} (jersey con más votos, opcional), ${mensaje} / ${error}.
-       Las tarjetas con th:remove="all" son solo de muestra para ver el diseño. -->
+       Ya no hay tarjetas de muestra: las tarjetas de jerséis las pinta main.js con los datos reales. -->
   <header class="admin-bar">
     <div class="container admin-bar__inner">
       <a class="brand" href="admin.html" th:href="@{/admin}" aria-label="Panel de administración">
@@ -69,8 +73,7 @@
       </a>
       <span class="tag tag--red"><svg class="icon"><use href="#i-lock"/></svg>Administración</span>
       <div class="admin-bar__actions">
-        <span class="admin-bar__user"><svg class="icon"><use href="#i-user"/></svg><span th:text="${usuario != null ? usuario.nombre : 'Admin'}">Admin</span></span>
-        <a class="btn btn--outline btn--sm" href="index.html" th:href="@{/}" target="_blank" rel="noopener"><svg class="icon"><use href="#i-external"/></svg>Ver la web</a>
+        <a class="btn btn--outline btn--sm" href="index.html" th:href="@{/}"><svg class="icon"><use href="#i-external"/></svg>Ver la web</a>
         <form method="post" action="#" th:action="@{/logout}" data-admin-logout>
           <button class="btn btn--red btn--sm" type="submit"><svg class="icon"><use href="#i-logout"/></svg>Cerrar sesión</button>
         </form>
@@ -78,42 +81,48 @@
     </div>
   </header>
 
-  <main id="contenido" class="container admin">
+  <main id="contenido" class="container admin" data-admin-panel>
     <div class="admin__head">
       <div>
         <span class="eyebrow"><svg class="icon"><use href="#i-star"/></svg>El hilo que nos une · 2026</span>
         <h1 class="h2">Panel de <em>administración</em></h1>
       </div>
       <ul class="admin-stats">
-        <li><strong th:text="${#lists.size(jerseys)}">5</strong>jerséis</li>
-        <li><strong th:text="${totalVotos}">138</strong>votos</li>
+        <li><strong th:text="${#lists.size(jerseys)}" data-stat-jerseys>–</strong>jerséis</li>
+        <li><strong th:text="${totalVotos}" data-stat-votos>–</strong>votos</li>
       </ul>
     </div>
 
-    <div class="alert alert--ok" th:if="${mensaje}" role="status" hidden th:hidden="${false}">
+    <div class="alert alert--ok" th:if="${mensaje}" role="status" hidden th:hidden="${false}" data-admin-ok>
       <svg class="icon"><use href="#i-check"/></svg><span th:text="${mensaje}">Cambios guardados.</span>
     </div>
-    <div class="alert alert--error" th:if="${error}" role="alert" hidden th:hidden="${false}">
+    <div class="alert alert--error" th:if="${error}" role="alert" hidden th:hidden="${false}" data-admin-error>
       <svg class="icon"><use href="#i-info"/></svg><span th:text="${error}">No se pudo guardar.</span>
     </div>
 
     <!-- ===== GANADORES =====
-         Se eligen desde las tarjetas de «Jerséis presentados» (botones «Premiar como»).
-         POST /admin/ganadores con navideno, creativo, extravagante, publico = id del jersey (si no se elige, no se envía).
-         Cada participante solo puede ganar una categoría: main.js lo comprueba antes de enviar. -->
+         El jurado decide en persona y el ADMIN lo marca aquí (main.js con la API y el token del admin):
+           GET /api/admin/resultados  → ganador actual de los 4 premios (en cualquier fase)
+           GET /api/ranking           → votos de cada jersey: quién va primero y si hay empate
+           PUT /api/jurado/ganadores/{categoria} { jerseyId } y DELETE /api/jurado/ganadores/{categoria}
+             → marcar / quitar. Solo en la fase DECISION_JURADO (del fin de la votación al fin del jurado).
+         Categorías (como en las bases): NAVIDENO, ORIGINAL («El más creativo u original»), EXTRAVAGANTE y POPULAR.
+         POPULAR lo da el voto popular: solo se marca aquí si hay EMPATE en el primer puesto, entre los empatados.
+         Un jersey, un premio: el backend rechaza dar dos premios al mismo jersey (YA_TIENE_PREMIO).
+         Los botones «Premiar como» salen en cada tarjeta de «Jerséis presentados» durante esa fase. -->
     <section class="admin-block stitched" id="ganadores" aria-labelledby="t-ganadores">
       <div class="admin-block__head">
         <div>
           <h2 id="t-ganadores"><svg class="icon"><use href="#i-trophy"/></svg>Ganadores</h2>
-          <p class="muted">Pulsa una categoría en la tarjeta de un jersey para premiarlo. Vuelve a pulsarla para quitarla.</p>
+          <p class="muted">Los decide el jurado en persona. Para marcarlos, pulsa una categoría en la tarjeta del jersey (más abajo); vuelve a pulsarla para quitarla.</p>
         </div>
-        <p class="admin-hint" th:if="${masVotado != null}">
-          <svg class="icon"><use href="#i-heart"/></svg>Más votado:
-          <strong th:text="|${masVotado.autor} · nº ${masVotado.id} (${masVotado.votos} votos)|">Lucía M. · nº 12 (48 votos)</strong>
-        </p>
+        <p class="admin-hint" data-popular-info><svg class="icon"><use href="#i-heart"/></svg><span>Voto popular: todavía no hay votos.</span></p>
+      </div>
+      <div class="notice" style="margin-bottom:18px" hidden data-ganadores-fase>
+        <svg class="icon"><use href="#i-clock"/></svg><p></p>
       </div>
       <div class="podium">
-          <div class="slot" data-slot="navideno">
+          <div class="slot" data-slot="NAVIDENO">
             <div class="slot__photo"><span class="prize__icon"><svg class="icon"><use href="#i-tree"/></svg></span><img data-slot-img alt="" hidden></div>
             <div class="slot__info">
               <small>El más navideño</small>
@@ -121,7 +130,7 @@
               <span data-slot-meta></span>
             </div>
           </div>
-          <div class="slot" data-slot="creativo">
+          <div class="slot" data-slot="ORIGINAL">
             <div class="slot__photo"><span class="prize__icon"><svg class="icon"><use href="#i-bulb"/></svg></span><img data-slot-img alt="" hidden></div>
             <div class="slot__info">
               <small>El más creativo u original</small>
@@ -129,7 +138,7 @@
               <span data-slot-meta></span>
             </div>
           </div>
-          <div class="slot" data-slot="extravagante">
+          <div class="slot" data-slot="EXTRAVAGANTE">
             <div class="slot__photo"><span class="prize__icon"><svg class="icon"><use href="#i-burst"/></svg></span><img data-slot-img alt="" hidden></div>
             <div class="slot__info">
               <small>El más extravagante</small>
@@ -137,31 +146,68 @@
               <span data-slot-meta></span>
             </div>
           </div>
-          <div class="slot slot--public" data-slot="publico">
+          <div class="slot slot--public" data-slot="POPULAR">
             <div class="slot__photo"><span class="prize__icon"><svg class="icon"><use href="#i-heart"/></svg></span><img data-slot-img alt="" hidden></div>
             <div class="slot__info">
               <small>El favorito del público</small>
-              <strong data-slot-name>Sin elegir</strong>
+              <strong data-slot-name>Sin votos todavía</strong>
               <span data-slot-meta></span>
             </div>
           </div>
       </div>
-      <div class="alert alert--error" data-winner-warning role="alert" hidden>
-        <svg class="icon"><use href="#i-info"/></svg><span></span>
+    </section>
+
+    <!-- ===== FECHAS DEL CONCURSO =====
+         GET /api/admin/configuracion (fase actual y fechas) · PUT /api/admin/configuracion con las 6 fechas.
+         Los campos van en hora de España; main.js las pasa a UTC («2026-12-06T12:00» → «2026-12-06T11:00:00Z»).
+         Hay que ponerlas ANTES del 6 de diciembre: sin ellas la fase se queda en PREPARACION y nadie puede subir. -->
+    <section class="admin-block stitched" id="fechas" aria-labelledby="t-fechas">
+      <div class="admin-block__head">
+        <div>
+          <h2 id="t-fechas"><svg class="icon"><use href="#i-calendar"/></svg>Fechas del concurso</h2>
+          <p class="muted">Hora de España. Cada fase empieza cuando acaba la anterior.</p>
+        </div>
+        <p class="admin-hint"><svg class="icon"><use href="#i-clock"/></svg>Fase actual: <strong data-fase-actual>…</strong></p>
       </div>
-      <form id="f-ganadores" method="post" action="#" th:action="@{/admin/ganadores}" data-winners>
-        <button class="btn btn--green" type="submit"><svg class="icon"><use href="#i-check"/></svg>Guardar ganadores</button>
+      <form class="form admin-fechas" data-fechas-form>
+        <div class="field">
+          <label for="f-inicioSubida">Empieza la subida</label>
+          <input class="input" id="f-inicioSubida" name="inicioSubida" type="datetime-local" required>
+        </div>
+        <div class="field">
+          <label for="f-finSubida">Acaba la subida</label>
+          <input class="input" id="f-finSubida" name="finSubida" type="datetime-local" required>
+        </div>
+        <div class="field">
+          <label for="f-inicioVotacion">Empieza la votación</label>
+          <input class="input" id="f-inicioVotacion" name="inicioVotacion" type="datetime-local" required>
+        </div>
+        <div class="field">
+          <label for="f-finVotacion">Acaba la votación (empieza el jurado)</label>
+          <input class="input" id="f-finVotacion" name="finVotacion" type="datetime-local" required>
+        </div>
+        <div class="field">
+          <label for="f-finJurado">Acaba la decisión del jurado</label>
+          <input class="input" id="f-finJurado" name="finJurado" type="datetime-local" required>
+        </div>
+        <div class="field">
+          <label for="f-publicacionResultados">Se publican los resultados</label>
+          <input class="input" id="f-publicacionResultados" name="publicacionResultados" type="datetime-local" required>
+        </div>
+        <button class="btn btn--green" type="submit"><svg class="icon"><use href="#i-check"/></svg>Guardar fechas</button>
       </form>
     </section>
 
     <!-- ===== JERSÉIS =====
-         Una tarjeta por jersey: fotos, participante, nº, fecha y votos.
-         Borrar: POST /admin/jerseys/{id}/eliminar. main.js pide confirmación antes de enviar. -->
+         main.js pide GET /api/admin/jerseys (con autor) y GET /api/admin/votos (para contar los votos válidos de cada uno)
+         y pinta una tarjeta por jersey con la plantilla [data-ajersey-tpl]: primero los activos, luego los retirados.
+         Retirar: POST /api/admin/jerseys/{id}/eliminar { motivo }. Solo en las fases SUBIDA y ESPERA;
+         el backend borra las fotos y avisa al autor por correo. main.js pide confirmación y el motivo antes. -->
     <section class="admin-block stitched" id="jerseys" aria-labelledby="t-jerseys">
       <div class="admin-block__head">
         <div>
           <h2 id="t-jerseys">Jerséis presentados</h2>
-          <p class="muted">Cada cuenta puede presentar hasta 3 jerséis: se distinguen por el nº, la fecha y las fotos.</p>
+          <p class="muted">Un jersey por cuenta. Si retiras uno, su autor puede presentar otro mientras dure la subida.</p>
         </div>
         <label class="admin-search">
           <span class="visually-hidden">Buscar</span>
@@ -169,196 +215,103 @@
           <input class="input" type="search" placeholder="Buscar participante o nº" data-admin-search>
         </label>
       </div>
-      <div class="ajerseys" th:unless="${#lists.isEmpty(jerseys)}">
-          <article class="ajersey stitched" data-row th:each="j : ${jerseys}"
-                 th:attr="data-autor-id=${j.autorId},data-autor=${j.autor},data-id=${j.id}" data-autor-id="7" data-autor="Lucía M." data-id="12">
-            <div class="ajersey__photos">
-              <img src="../static/img/logo-icono.png" th:src="@{${j.imagenDelanteraUrl}}" th:alt="|Jersey nº ${j.id} de ${j.autor} · delante|" alt="Delante" loading="lazy" data-front>
-              <img src="../static/img/logo-icono.png" th:src="@{${j.imagenTraseraUrl}}" th:alt="|Jersey nº ${j.id} de ${j.autor} · detrás|" alt="Detrás" loading="lazy">
-              <span class="ajersey__badges" data-badges></span>
+      <div class="ajerseys" data-ajerseys></div>
+      <p class="muted" data-ajerseys-vacio hidden>Todavía no hay jerséis presentados.</p>
+
+      <template data-ajersey-tpl>
+        <article class="ajersey stitched" data-row>
+          <div class="ajersey__photos">
+            <img src="../static/img/logo-icono.png" alt="" loading="lazy" decoding="async" data-front>
+            <img src="../static/img/logo-icono.png" alt="" loading="lazy" decoding="async" data-back>
+            <span class="ajersey__badges" data-badges></span>
+          </div>
+          <div class="ajersey__body">
+            <div class="ajersey__who"><strong data-autor-nombre></strong><span class="ajersey__id">Nº <span data-num></span></span></div>
+            <small data-autor-email></small>
+            <div class="ajersey__meta">
+              <span data-fecha><svg class="icon"><use href="#i-clock"/></svg><span data-fecha-texto></span></span>
+              <span><svg class="icon"><use href="#i-heart"/></svg><span data-puntos>0</span> votos</span>
             </div>
-            <div class="ajersey__body">
-              <div class="ajersey__who"><strong th:text="${j.autor}">Lucía M.</strong><span class="ajersey__id">Nº <span th:text="${j.id}">12</span></span></div>
-              <small th:text="${j.autorEmail}">lucia@correo.com</small>
-              <div class="ajersey__meta">
-              <span data-fecha><svg class="icon"><use href="#i-clock"/></svg><span th:text="${#temporals.format(j.fechaSubida, 'd MMM, HH:mm')}">6 dic, 10:32</span></span>
-              <span><svg class="icon"><use href="#i-heart"/></svg><span th:text="${j.votos}">48</span> votos</span>
-              </div>
-              <fieldset class="award">
-                <legend>Premiar como</legend>
-              <label class="award__opt award__opt--navideno" title="El más navideño">
-                <input type="radio" name="navideno" form="f-ganadores" th:value="${j.id}" value="12" th:checked="${ganadores != null and ganadores.navideno == j.id}">
-                <svg class="icon"><use href="#i-tree"/></svg><span>Navideño</span>
-              </label>
-              <label class="award__opt award__opt--creativo" title="El más creativo u original">
-                <input type="radio" name="creativo" form="f-ganadores" th:value="${j.id}" value="12" th:checked="${ganadores != null and ganadores.creativo == j.id}">
-                <svg class="icon"><use href="#i-bulb"/></svg><span>Creativo</span>
-              </label>
-              <label class="award__opt award__opt--extravagante" title="El más extravagante">
-                <input type="radio" name="extravagante" form="f-ganadores" th:value="${j.id}" value="12" th:checked="${ganadores != null and ganadores.extravagante == j.id}">
-                <svg class="icon"><use href="#i-burst"/></svg><span>Extravagante</span>
-              </label>
-              <label class="award__opt award__opt--publico" title="El favorito del público">
-                <input type="radio" name="publico" form="f-ganadores" th:value="${j.id}" value="12" th:checked="${ganadores != null and ganadores.publico == j.id}">
-                <svg class="icon"><use href="#i-heart"/></svg><span>Público</span>
-              </label>
-              </fieldset>
-              <form method="post" action="#" th:action="@{/admin/jerseys/{id}/eliminar(id=${j.id})}" data-confirm-delete
-                  th:attr="data-autor=${j.autor},data-id=${j.id}" data-autor="Lucía M." data-id="12">
-                <button class="btn btn--danger btn--sm" type="submit"><svg class="icon"><use href="#i-trash"/></svg>Borrar jersey</button>
-              </form>
-            </div>
-          </article>
-          <article class="ajersey stitched" data-row data-autor-id="7" data-autor="Lucía M." data-id="15" th:remove="all">
-            <div class="ajersey__photos">
-              <img src="../static/img/logo-icono.png" alt="Delante" data-front>
-              <img src="../static/img/logo-icono.png" alt="Detrás">
-              <span class="ajersey__badges" data-badges></span>
-            </div>
-            <div class="ajersey__body">
-              <div class="ajersey__who"><strong>Lucía M.</strong><span class="ajersey__id">Nº 15</span></div>
-              <small>lucia@correo.com</small>
-              <div class="ajersey__meta">
-              <span data-fecha><svg class="icon"><use href="#i-clock"/></svg><span>7 dic, 18:40</span></span>
-              <span><svg class="icon"><use href="#i-heart"/></svg>21 votos</span>
-              </div>
-              <fieldset class="award">
-                <legend>Premiar como</legend>
-              <label class="award__opt award__opt--navideno" title="El más navideño">
-                <input type="radio" name="navideno" form="f-ganadores" value="15">
-                <svg class="icon"><use href="#i-tree"/></svg><span>Navideño</span>
-              </label>
-              <label class="award__opt award__opt--creativo" title="El más creativo u original">
-                <input type="radio" name="creativo" form="f-ganadores" value="15">
-                <svg class="icon"><use href="#i-bulb"/></svg><span>Creativo</span>
-              </label>
-              <label class="award__opt award__opt--extravagante" title="El más extravagante">
-                <input type="radio" name="extravagante" form="f-ganadores" value="15">
-                <svg class="icon"><use href="#i-burst"/></svg><span>Extravagante</span>
-              </label>
-              <label class="award__opt award__opt--publico" title="El favorito del público">
-                <input type="radio" name="publico" form="f-ganadores" value="15">
-                <svg class="icon"><use href="#i-heart"/></svg><span>Público</span>
-              </label>
-              </fieldset>
-              <form method="post" action="#" data-confirm-delete data-autor="Lucía M." data-id="15">
-                <button class="btn btn--danger btn--sm" type="submit"><svg class="icon"><use href="#i-trash"/></svg>Borrar jersey</button>
-              </form>
-            </div>
-          </article>
-          <article class="ajersey stitched" data-row data-autor-id="9" data-autor="Pablo R." data-id="13" th:remove="all">
-            <div class="ajersey__photos">
-              <img src="../static/img/logo-icono.png" alt="Delante" data-front>
-              <img src="../static/img/logo-icono.png" alt="Detrás">
-              <span class="ajersey__badges" data-badges></span>
-            </div>
-            <div class="ajersey__body">
-              <div class="ajersey__who"><strong>Pablo R.</strong><span class="ajersey__id">Nº 13</span></div>
-              <small>pablo@correo.com</small>
-              <div class="ajersey__meta">
-              <span data-fecha><svg class="icon"><use href="#i-clock"/></svg><span>6 dic, 18:05</span></span>
-              <span><svg class="icon"><use href="#i-heart"/></svg>33 votos</span>
-              </div>
-              <fieldset class="award">
-                <legend>Premiar como</legend>
-              <label class="award__opt award__opt--navideno" title="El más navideño">
-                <input type="radio" name="navideno" form="f-ganadores" value="13">
-                <svg class="icon"><use href="#i-tree"/></svg><span>Navideño</span>
-              </label>
-              <label class="award__opt award__opt--creativo" title="El más creativo u original">
-                <input type="radio" name="creativo" form="f-ganadores" value="13">
-                <svg class="icon"><use href="#i-bulb"/></svg><span>Creativo</span>
-              </label>
-              <label class="award__opt award__opt--extravagante" title="El más extravagante">
-                <input type="radio" name="extravagante" form="f-ganadores" value="13">
-                <svg class="icon"><use href="#i-burst"/></svg><span>Extravagante</span>
-              </label>
-              <label class="award__opt award__opt--publico" title="El favorito del público">
-                <input type="radio" name="publico" form="f-ganadores" value="13">
-                <svg class="icon"><use href="#i-heart"/></svg><span>Público</span>
-              </label>
-              </fieldset>
-              <form method="post" action="#" data-confirm-delete data-autor="Pablo R." data-id="13">
-                <button class="btn btn--danger btn--sm" type="submit"><svg class="icon"><use href="#i-trash"/></svg>Borrar jersey</button>
-              </form>
-            </div>
-          </article>
-          <article class="ajersey stitched" data-row data-autor-id="11" data-autor="Marta G." data-id="14" th:remove="all">
-            <div class="ajersey__photos">
-              <img src="../static/img/logo-icono.png" alt="Delante" data-front>
-              <img src="../static/img/logo-icono.png" alt="Detrás">
-              <span class="ajersey__badges" data-badges></span>
-            </div>
-            <div class="ajersey__body">
-              <div class="ajersey__who"><strong>Marta G.</strong><span class="ajersey__id">Nº 14</span></div>
-              <small>marta@correo.com</small>
-              <div class="ajersey__meta">
-              <span data-fecha><svg class="icon"><use href="#i-clock"/></svg><span>7 dic, 09:47</span></span>
-              <span><svg class="icon"><use href="#i-heart"/></svg>21 votos</span>
-              </div>
-              <fieldset class="award">
-                <legend>Premiar como</legend>
-              <label class="award__opt award__opt--navideno" title="El más navideño">
-                <input type="radio" name="navideno" form="f-ganadores" value="14">
-                <svg class="icon"><use href="#i-tree"/></svg><span>Navideño</span>
-              </label>
-              <label class="award__opt award__opt--creativo" title="El más creativo u original">
-                <input type="radio" name="creativo" form="f-ganadores" value="14">
-                <svg class="icon"><use href="#i-bulb"/></svg><span>Creativo</span>
-              </label>
-              <label class="award__opt award__opt--extravagante" title="El más extravagante">
-                <input type="radio" name="extravagante" form="f-ganadores" value="14">
-                <svg class="icon"><use href="#i-burst"/></svg><span>Extravagante</span>
-              </label>
-              <label class="award__opt award__opt--publico" title="El favorito del público">
-                <input type="radio" name="publico" form="f-ganadores" value="14">
-                <svg class="icon"><use href="#i-heart"/></svg><span>Público</span>
-              </label>
-              </fieldset>
-              <form method="post" action="#" data-confirm-delete data-autor="Marta G." data-id="14">
-                <button class="btn btn--danger btn--sm" type="submit"><svg class="icon"><use href="#i-trash"/></svg>Borrar jersey</button>
-              </form>
-            </div>
-          </article>
-          <article class="ajersey stitched" data-row data-autor-id="15" data-autor="Javier S." data-id="16" th:remove="all">
-            <div class="ajersey__photos">
-              <img src="../static/img/logo-icono.png" alt="Delante" data-front>
-              <img src="../static/img/logo-icono.png" alt="Detrás">
-              <span class="ajersey__badges" data-badges></span>
-            </div>
-            <div class="ajersey__body">
-              <div class="ajersey__who"><strong>Javier S.</strong><span class="ajersey__id">Nº 16</span></div>
-              <small>javier@correo.com</small>
-              <div class="ajersey__meta">
-              <span data-fecha><svg class="icon"><use href="#i-clock"/></svg><span>8 dic, 20:12</span></span>
-              <span><svg class="icon"><use href="#i-heart"/></svg>15 votos</span>
-              </div>
-              <fieldset class="award">
-                <legend>Premiar como</legend>
-              <label class="award__opt award__opt--navideno" title="El más navideño">
-                <input type="radio" name="navideno" form="f-ganadores" value="16">
-                <svg class="icon"><use href="#i-tree"/></svg><span>Navideño</span>
-              </label>
-              <label class="award__opt award__opt--creativo" title="El más creativo u original">
-                <input type="radio" name="creativo" form="f-ganadores" value="16">
-                <svg class="icon"><use href="#i-bulb"/></svg><span>Creativo</span>
-              </label>
-              <label class="award__opt award__opt--extravagante" title="El más extravagante">
-                <input type="radio" name="extravagante" form="f-ganadores" value="16">
-                <svg class="icon"><use href="#i-burst"/></svg><span>Extravagante</span>
-              </label>
-              <label class="award__opt award__opt--publico" title="El favorito del público">
-                <input type="radio" name="publico" form="f-ganadores" value="16">
-                <svg class="icon"><use href="#i-heart"/></svg><span>Público</span>
-              </label>
-              </fieldset>
-              <form method="post" action="#" data-confirm-delete data-autor="Javier S." data-id="16">
-                <button class="btn btn--danger btn--sm" type="submit"><svg class="icon"><use href="#i-trash"/></svg>Borrar jersey</button>
-              </form>
-            </div>
-          </article>
+            <!-- Solo en la fase DECISION_JURADO: main.js pone un botón por premio (ver «Ganadores») -->
+            <fieldset class="award" hidden data-premiar>
+              <legend>Premiar como</legend>
+            </fieldset>
+            <p class="ajersey__retirado" data-retirado hidden><strong>Retirado</strong> <span data-retirado-texto></span></p>
+            <form data-confirm-delete>
+              <button class="btn btn--danger btn--sm" type="submit"><svg class="icon"><use href="#i-trash"/></svg>Retirar jersey</button>
+            </form>
+          </div>
+        </article>
+      </template>
+    </section>
+    <!-- ===== VOTOS Y SOSPECHOSOS =====
+         main.js con la API (token de admin):
+           GET /api/admin/sospechosos → { grupos: [{ ipHash, numCuentas, senales, explicaciones, cuentas: [{ id, email,
+             nombre, fechaRegistro, verificado, activo, fechaVoto }] }], papeletasIdenticas }. Son pistas, no pruebas.
+             (Con un voto por persona, papeletasIdenticas sale siempre vacío: la señal útil es «mismo favorito».)
+           GET /api/admin/votos → [{ id, votanteId, votanteEmail, jerseyId, puntos, fecha, ipHash, userAgent, anulado }]
+           PATCH /api/admin/votos/{id}/anular (204) → SOLO durante la VOTACION. Al votante le llega un correo y puede
+             votar a otro jersey (no al mismo). El voto anulado se queda en la lista, marcado.
+         Los votos fraudulentos hay que anularlos ANTES de que acabe la votación: después ya no se puede. -->
+    <section class="admin-block stitched" id="votos" aria-labelledby="t-votos">
+      <div class="admin-block__head">
+        <div>
+          <h2 id="t-votos"><svg class="icon"><use href="#i-users"/></svg>Votos y sospechosos</h2>
+          <p class="muted">Las señales de trampa son pistas, no pruebas: revisa cada caso antes de anular. A quien le anulas el voto le llega un correo y puede votar a otro jersey.</p>
+        </div>
+        <label class="admin-search">
+          <span class="visually-hidden">Buscar votos</span>
+          <svg class="icon"><use href="#i-search"/></svg>
+          <input class="input" type="search" placeholder="Buscar correo o nº de jersey" data-votos-buscar>
+        </label>
       </div>
-      <p class="muted" th:if="${#lists.isEmpty(jerseys)}" hidden th:hidden="${false}">Todavía no hay jerséis presentados.</p>
+      <div class="notice" style="margin-bottom:18px" hidden data-votos-fase>
+        <svg class="icon"><use href="#i-clock"/></svg><p></p>
+      </div>
+
+      <h3 class="admin-sub">Sospechosos</h3>
+      <p class="muted" data-sospechosos-vacio>No hay señales de trampa.</p>
+      <div class="sospechosos" data-sospechosos></div>
+
+      <h3 class="admin-sub">Todos los votos <span class="muted" data-votos-total></span></h3>
+      <p class="muted" data-votos-vacio>Todavía no hay votos.</p>
+      <div class="table-wrap" hidden data-votos-tabla>
+        <table class="table admin-table">
+          <thead>
+            <tr><th>Fecha</th><th>Votante</th><th>Jersey</th><th>IP</th><th>Estado</th><th><span class="visually-hidden">Acción</span></th></tr>
+          </thead>
+          <tbody data-votos-filas></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== CUENTAS =====
+         GET /api/admin/usuarios (todas, las más nuevas primero) · PATCH /api/admin/usuarios/{id}/activo { activo }.
+         Bloquear: la persona ya no puede entrar y su sesión deja de valer al momento (el back comprueba la cuenta en
+         cada petición). Su jersey y su voto NO se tocan: si hace falta, retíralo o anúlalo aparte (p. ej. cuentas de
+         menores de edad: política de privacidad, apartado 14). No se puede bloquear la cuenta de administración
+         ni una cuenta borrada. -->
+    <section class="admin-block stitched" id="cuentas" aria-labelledby="t-cuentas">
+      <div class="admin-block__head">
+        <div>
+          <h2 id="t-cuentas"><svg class="icon"><use href="#i-user"/></svg>Cuentas</h2>
+          <p class="muted">Una cuenta bloqueada no puede entrar y su sesión se cierra al momento. Su jersey y su voto no se tocan: retíralos o anúlalos aparte si hace falta.</p>
+        </div>
+        <label class="admin-search">
+          <span class="visually-hidden">Buscar cuentas</span>
+          <svg class="icon"><use href="#i-search"/></svg>
+          <input class="input" type="search" placeholder="Buscar nombre o correo" data-cuentas-buscar>
+        </label>
+      </div>
+      <p class="muted" data-cuentas-vacio>Todavía no hay cuentas.</p>
+      <div class="table-wrap" hidden data-cuentas-tabla>
+        <table class="table admin-table">
+          <thead>
+            <tr><th>Cuenta</th><th>Registro</th><th>Estado</th><th><span class="visually-hidden">Acción</span></th></tr>
+          </thead>
+          <tbody data-cuentas-filas></tbody>
+        </table>
+      </div>
     </section>
   </main>
 
@@ -366,11 +319,16 @@
   <dialog class="modal modal--confirm" id="confirm-delete" aria-labelledby="confirm-title">
     <form class="confirm" method="dialog">
       <span class="confirm__icon"><svg class="icon"><use href="#i-trash"/></svg></span>
-      <h2 id="confirm-title">¿Borrar este jersey?</h2>
-      <p class="muted">Vas a borrar el jersey <strong data-confirm-name>de este participante</strong> y sus votos. Esta acción no se puede deshacer.</p>
+      <h2 id="confirm-title">¿Retirar este jersey?</h2>
+      <p class="muted">Vas a retirar el jersey <strong data-confirm-name>de este participante</strong>. Se borran sus fotos y le avisamos por correo con el motivo. Esta acción no se puede deshacer.</p>
+      <div class="field confirm__motivo">
+        <label for="motivo-retirar">Motivo (lo recibe el participante)</label>
+        <textarea class="input" id="motivo-retirar" name="motivo" rows="3" maxlength="500" required
+                  placeholder="Ej.: en la foto se ve una cara."></textarea>
+      </div>
       <div class="confirm__actions">
-        <button class="btn btn--outline" value="cancel" autofocus>Cancelar</button>
-        <button class="btn btn--red" value="ok"><svg class="icon"><use href="#i-trash"/></svg>Sí, borrar</button>
+        <button class="btn btn--outline" value="cancel" formnovalidate autofocus>Cancelar</button>
+        <button class="btn btn--red" value="ok"><svg class="icon"><use href="#i-trash"/></svg>Sí, retirar</button>
       </div>
     </form>
   </dialog>

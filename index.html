@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>El hilo que nos une · Concurso navideño 2026</title>
+  <link rel="icon" href="static/img/favicon.png">
+  <style>
+    html, body, iframe { width: 100%; height: 100%; margin: 0; border: 0; display: block; }
+  </style>
+</head>
+<body>
+  <iframe id="concurso" title="El hilo que nos une" src="templates/index.html"></iframe>
+  <script>
+    const concurso = document.getElementById('concurso');
+    concurso.addEventListener('load', () => {
+      const pagina = concurso.contentDocument;
+      if (!pagina) return;
+      document.title = pagina.title;
+      for (const enlace of pagina.querySelectorAll('a[target="_blank"]')) {
+        const destino = new URL(enlace.href);
+        if (destino.origin === location.origin && destino.pathname.startsWith('/templates/')) {
+          enlace.target = '_self';
+        }
+      }
+    });
+  </script>
+</body>
+</html>
