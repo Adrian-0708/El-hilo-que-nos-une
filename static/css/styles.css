@@ -679,6 +679,64 @@ body { font-size: 1rem; }
 .table th { background: var(--green); color: var(--cream); font-weight: 600; }
 .table tr:last-child td { border-bottom: 0; }
 .table tbody tr:nth-child(even) td { background: rgba(247, 232, 203, .45); }
+.who { display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: .82rem; font-weight: 700; letter-spacing: .02em; background: var(--green-tint); color: var(--green); white-space: nowrap; }
+.who::before { content: "⚖ "; }
+.who--public { background: var(--red-tint); color: var(--red); }
+.who--public::before { content: "♥ "; }
+
+/* ---- Tablas en móvil: línea de tiempo y tarjetas cosidas ---- */
+@media (max-width: 640px) {
+  .table-wrap--timeline, .table-wrap--cards { overflow: visible; border: 0; border-radius: 0; margin: 14px 0 20px; }
+  .table--timeline, .table--cards { min-width: 0; font-size: .95rem; }
+  .table--timeline thead, .table--cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .table--timeline, .table--timeline tbody, .table--timeline tr, .table--timeline td,
+  .table--cards, .table--cards tbody, .table--cards tr, .table--cards td { display: block; }
+  .table--timeline td, .table--cards td,
+  .table--timeline tbody tr:nth-child(even) td, .table--cards tbody tr:nth-child(even) td { padding: 0; border: 0; background: none; }
+
+  /* Calendario: hilo rojo con puntadas que une las fases */
+  .table--timeline tbody { position: relative; padding-left: 34px; counter-reset: fase; }
+  .table--timeline tbody::before {
+    content: ""; position: absolute; left: 11px; top: 14px; bottom: 14px; width: 2px;
+    background: repeating-linear-gradient(to bottom, var(--red) 0 8px, transparent 8px 14px);
+  }
+  .table--timeline tr { position: relative; counter-increment: fase; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 15px; margin-bottom: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow); }
+  .table--timeline tr:last-child { margin-bottom: 0; }
+  .table--timeline tr::before {
+    content: counter(fase); position: absolute; left: -34px; top: 12px; width: 24px; height: 24px; border-radius: 50%;
+    display: grid; place-items: center; background: var(--red); color: var(--cream);
+    font: .8rem/1 var(--font-display); box-shadow: 0 0 0 4px var(--cream);
+  }
+  .table--timeline tr::after { content: ""; position: absolute; left: -11px; top: 23px; width: 11px; border-top: 2px dotted var(--stitch); }
+  .table--timeline td:first-child { order: 2; color: var(--ink); line-height: 1.45; }
+  .table--timeline td:last-child,
+  .table--timeline tbody tr:nth-child(even) td:last-child { order: 1; align-self: flex-start; padding: 3px 11px; border-radius: 999px; background: var(--green); color: var(--cream); font-size: .8rem; font-weight: 700; letter-spacing: .02em; }
+  .table--timeline tr:last-child::before { background: var(--gold); color: var(--green-deep); content: "★"; }
+  .table--timeline tr:last-child { border: 2px dashed var(--stitch); background: linear-gradient(180deg, #FFF8E8, var(--paper)); }
+  .table--timeline tbody tr:last-child td:last-child { background: var(--red); }
+
+  /* Categorías: tarjetas con borde cosido */
+  .table--cards tbody { display: grid; gap: 12px; }
+  .table--cards tr {
+    position: relative; display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center;
+    padding: 16px 16px 17px; background: var(--paper); border-radius: var(--radius-sm); box-shadow: var(--shadow);
+    border: 1px solid var(--line); outline: 2px dashed var(--stitch); outline-offset: -7px;
+  }
+  .table--cards td:first-child { font: 1.15rem/1.15 var(--font-display); color: var(--green); padding-left: 4px; }
+  .table--cards td:nth-child(2) { justify-self: end; }
+  .table--cards td:last-child,
+  .table--cards tbody tr:nth-child(even) td:last-child { grid-column: 1 / -1; color: var(--muted); line-height: 1.5; padding: 10px 4px 0; border-top: 1px solid var(--line); }
+  .table--cards tr:has(.who--public) td:first-child { color: var(--red); }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  .table--timeline tr, .table--cards tr { animation: card-in .5s cubic-bezier(.2, .8, .2, 1) both; }
+  .table--timeline tr:nth-child(2), .table--cards tr:nth-child(2) { animation-delay: .06s; }
+  .table--timeline tr:nth-child(3), .table--cards tr:nth-child(3) { animation-delay: .12s; }
+  .table--timeline tr:nth-child(4), .table--cards tr:nth-child(4) { animation-delay: .18s; }
+  .table--timeline tr:nth-child(5) { animation-delay: .24s; }
+  .table--timeline tr:nth-child(6) { animation-delay: .3s; }
+  @keyframes card-in { from { opacity: 0; transform: translateY(10px); } }
+}
 .legal__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center; margin-bottom: 30px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
 
 /* =========================================================
