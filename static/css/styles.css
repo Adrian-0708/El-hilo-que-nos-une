@@ -716,6 +716,11 @@ main:has(> .sponsor-band:last-child) + .site-footer { margin-top: 0; }
 .footer__links a:hover { color: var(--gold); text-decoration-color: var(--gold); }
 @media (max-width: 860px) {
   .footer__grid { grid-template-columns: 1fr; gap: 40px; }
+  /* Móvil: Victoria FP pegado al margen izquierdo y La Rondeña al derecho,
+     los dos centrados en vertical. El margen negativo compensa el padding
+     del enlace .sponsor para que ambos logos queden a la misma distancia del borde. */
+  .footer__logos { justify-self: stretch; justify-content: space-between; }
+  .footer__logos .sponsor { margin-right: -10px; }
 }
 
 /* =========================================================
