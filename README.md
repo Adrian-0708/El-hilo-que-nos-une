@@ -38,7 +38,7 @@ Todas las fechas son de diciembre de 2026, en horario peninsular español.
 **Requisitos para participar:**
 
 - **Solo mayores de 18 años.** Al crear la cuenta hay que marcar «Soy mayor de 18 años». Marcarla equivale a declarar que se tienen y la organización lo da por cierto; si se descubre que un menor la ha marcado, se le retira la participación. Además, la organización puede retirar cualquier foto en la que, a su juicio, aparezca un menor.
-- **Seguir las dos cuentas de Victoria FP:** [Instagram @victoriafp](https://www.instagram.com/victoriafp/) y [TikTok @victoria_fp_institute](https://www.tiktok.com/@victoria_fp_institute). La organización lo comprueba y, si no se siguen ambas, la candidatura queda descalificada.
+- **Seguir las dos cuentas de Victoria FP:** [Instagram @victoriainstitutefp](https://www.instagram.com/victoriainstitutefp/) y [TikTok @victoria_fp_institute](https://www.tiktok.com/@victoria_fp_institute). La organización lo comprueba y, si no se siguen ambas, la candidatura queda descalificada.
 - Para **presentar un jersey** o **votar** hay que tener cuenta. El resto de la web se puede ver sin sesión.
 
 **Sorteo presencial:** durante la entrega se sortea un quinto lote de polvorones, igual al de los ganadores. Puede participar gratis cualquier asistente que lleve puesto un jersey navideño; la inscripción se hace en el propio acto con una papeleta numerada, y la persona premiada debe estar presente.
@@ -51,7 +51,7 @@ Las bases completas están en `templates/bases.html` y en `static/docs/bases-con
 
 | Plantilla | Ruta | Descripción |
 |-----------|------|-------------|
-| `index.html` | `/` | Portada: «¿Tienes el jersey más navideño?», botones Participar y Votar, cuenta atrás, hueco para el flyer, cómo funciona, categorías y patrocinio. |
+| `index.html` | `/` | Portada: «¿Tienes el jersey más navideño?», botones Participar y Votar, cuenta atrás, flyer del concurso (al pulsarlo se descarga), cómo funciona, categorías y patrocinio. |
 | `participar.html` | `/participar` | Normas, requisitos y formulario de candidatura: foto delantera y trasera, aceptación de las bases y confirmación de la foto. |
 | `votar.html` | `/votar` | Galería **anónima** de jerséis (solo se ve el nº de cada jersey) y botón de votar. |
 | `premios.html` | `/premios` | El premio, las cuatro categorías, cómo se eligen, la recogida presencial y el sorteo. |
@@ -102,6 +102,7 @@ El-hilo-que-nos-une/
 │       ├── favicon.png
 │       ├── logo-victoria.png           # Logo de Victoria FP (pie)
 │       ├── guirnalda.svg               # Guirnalda de los márgenes
+│       ├── flyer.jpg                   # Flyer del concurso (portada, se descarga al pulsarlo)
 │       ├── logo-horizontal.png         # Logo anterior (sin uso)
 │       ├── logo-vertical.png           # Logo anterior (sin uso)
 │       ├── arbol.png                   # Árbol del logo anterior (sin uso)
@@ -222,7 +223,7 @@ Para activarlo hay que poner el **ID de cliente** de Google Cloud en `GOOGLE_CLI
 
 ## Personalización
 
-- **Flyer de la portada:** guardar la imagen como `static/img/flyer.jpg` y sustituir el bloque `hero__flyer-empty` de `index.html` por la etiqueta `<img>` que hay en el comentario. Está pensado para A4 vertical; si tiene otra proporción, cambiar `aspect-ratio` en `.hero__flyer`.
+- **Flyer de la portada:** para cambiarlo, sustituir `static/img/flyer.jpg` por la imagen nueva con el mismo nombre. Está pensado para A4 vertical; si tiene otra proporción, cambiar `aspect-ratio` en `.hero__flyer`. Al pulsarlo se descarga como `flyer-el-hilo-que-nos-une.jpg` (atributo `download` en `index.html`).
 - **Fechas:** en `FASES` (`main.js`) y en los `data-date` de `fechas.html`.
 - **Añadir un patrocinador:** copiar el bloque `<a class="sponsor">` del pie de cada plantilla, con su web, y guardar el logo en `static/img/patrocinadores/`.
 - **Colores y estilos:** en `static/css/styles.css`. Los ajustes para móvil están en los bloques `@media (max-width: …)` de cada sección.
@@ -236,7 +237,6 @@ Para activarlo hay que poner el **ID de cliente** de Google Cloud en `GOOGLE_CLI
 - [ ] Publicar el aviso de privacidad definitivo (`privacidad.html`)
 - [ ] Herramienta para que los administradores retiren fotos y candidaturas
 - [ ] Controlar que haya un único voto por persona
-- [ ] Añadir el flyer a la portada
 - [ ] Decidir si el registro pide teléfono (las bases lo exigen para inscribirse)
 - [ ] Decidir qué foto se ve en la galería: la candidatura sube dos (`fotoDelantera` y `fotoTrasera`), pero `votar.html` solo muestra una (`imagenDelanteraUrl`)
 - [ ] Aclarar cuántas candidaturas puede presentar cada cuenta: la portada dice «Una foto por persona», pero el panel de administración admite hasta 3 jerséis por cuenta
