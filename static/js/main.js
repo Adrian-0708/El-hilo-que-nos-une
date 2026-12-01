@@ -170,7 +170,8 @@
   const dlg = document.getElementById("auth");
   const authCopy = {
     login:    ["¡Hola de nuevo!", "Entra para presentar tu jersey y votar."],
-    registro: ["Únete al concurso", "Crea tu cuenta en menos de un minuto."]
+    registro: ["Únete al concurso", "Crea tu cuenta en menos de un minuto."],
+    google:   ["Un último paso", "Elige tu nombre de usuario y confirma estos datos para crear tu cuenta."]
   };
   const setTab = (name) => {
     if (!dlg) return;
@@ -292,6 +293,163 @@
         box.querySelector('[data-state="ok"]').hidden = false;
       });
     });
+  }
+
+  /* =========================================================
+     CONTINUAR CON GOOGLE (sirve para entrar y para crear cuenta)
+     1. El botón de Google le da al navegador un "ID token" firmado por Google.
+     2. Se manda al backend: POST /api/auth/google { credential }.
+     3. El backend lo comprueba y devuelve su JWT, igual que el login con contraseña.
+        La primera vez (cuenta nueva) responde 400 REGISTRO_GOOGLE_INCOMPLETO: se enseña #panel-google
+        para que elija su nombre de usuario (no se usa el de Google) y marque las casillas, y se
+        reenvía el mismo token con todo ello (dura 1 hora).
+     ========================================================= */
+
+  // ID de cliente de Google Cloud (Google Auth Platform → Clientes). Es PÚBLICO y tiene que ser
+  // el mismo que GOOGLE_CLIENT_ID del backend. Vacío = no se enseña el botón.
+  const GOOGLE_CLIENT_ID = "859593160770-p0pfcnfdcrtg8mtmo0v559dk6ivsqmpm.apps.googleusercontent.com";
+  // Con Live Server (puerto 5500) el backend está en el 8080; publicado, en el mismo dominio (/api/…).
+  const API = location.port === "5500" ? "http://localhost:8080" : "";
+
+  /* Sesión de la API: el JWT y los datos del usuario, en sessionStorage (se borra al cerrar la pestaña). */
+  const leerSesion = () => {
+    try { return sessionStorage.getItem("token") ? JSON.parse(sessionStorage.getItem("usuario")) : null; }
+    catch (_) { return null; }
+  };
+  const guardarSesion = (datos) => {
+    try {
+      sessionStorage.setItem("token", datos.token);
+      sessionStorage.setItem("rol", datos.usuario.rol);   // USUARIO | JURADO | ADMIN
+      sessionStorage.setItem("usuario", JSON.stringify(datos.usuario));
+    } catch (_) {}
+  };
+  const borrarSesion = () => {
+    try { ["token", "rol", "usuario"].forEach((k) => sessionStorage.removeItem(k)); } catch (_) {}
+  };
+
+  /* Cabecera con o sin sesión: botón «Entrar» o menú del usuario con su nombre y su email */
+  const pintarSesion = (usuario) => {
+    const dentro = !!usuario;
+    document.body.dataset.logged = String(dentro);
+    document.querySelectorAll('[data-auth="anon"]').forEach((el) => { el.hidden = dentro; });
+    document.querySelectorAll('[data-auth="user"]').forEach((el) => { el.hidden = !dentro; });
+    if (!usuario) return;
+    document.querySelectorAll(".user-menu").forEach((m) => {
+      const poner = (sel, texto) => { const el = m.querySelector(sel); if (el) el.textContent = texto; };
+      poner(".avatar", usuario.nombre.charAt(0).toUpperCase());
+      poner(".user-menu__name", usuario.nombre);
+      poner(".dropdown__head strong", usuario.nombre);
+      poner(".dropdown__head span", usuario.email);
+    });
+  };
+
+  const sesionApi = leerSesion();
+  if (sesionApi) pintarSesion(sesionApi);
+
+  // Cerrar sesión: si la sesión es de la API (JWT), basta con olvidar el token
+  document.querySelectorAll("[data-logout]").forEach((f) => {
+    f.addEventListener("submit", (e) => {
+      if (!leerSesion()) return;
+      e.preventDefault();
+      borrarSesion();
+      pintarSesion(null);
+      closeMenus();
+    });
+  });
+
+  const googleBox = dlg && dlg.querySelector("[data-google]");
+  const googleForm = dlg && dlg.querySelector("[data-google-form]");
+  const googleError = dlg && dlg.querySelector("[data-google-error]");
+  let credencialPendiente = null;   // token de Google de una cuenta nueva, mientras marca las casillas
+
+  const avisoGoogle = (texto) => {
+    if (!googleError) return;
+    googleError.querySelector("span").textContent = texto || "";
+    googleError.hidden = !texto;
+  };
+
+  // Solo para enseñar con qué email va a crear la cuenta. El token lo comprueba el backend, no esto.
+  const emailDelToken = (token) => {
+    try { return JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).email || ""; }
+    catch (_) { return ""; }
+  };
+
+  const entrarConGoogle = async (credential, casillas) => {
+    avisoGoogle("");
+    let r, datos;
+    try {
+      r = await fetch(API + "/api/auth/google", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(Object.assign({ credential }, casillas))
+      });
+      datos = await r.json().catch(() => ({}));
+    } catch (_) {
+      avisoGoogle("No se ha podido conectar con el servidor. Inténtalo de nuevo.");
+      return;
+    }
+    if (r.ok) {
+      credencialPendiente = null;
+      guardarSesion(datos);
+      pintarSesion(datos.usuario);
+      dlg.close();
+    } else if (datos.codigo === "REGISTRO_GOOGLE_INCOMPLETO") {
+      credencialPendiente = credential;
+      setTab("google");
+      const email = emailDelToken(credential);
+      if (email) {
+        dlg.querySelector(".auth__sub").textContent =
+          `Vas a crear tu cuenta con ${email}. Elige tu nombre de usuario y confirma estos datos:`;
+      }
+      dlg.querySelector("#panel-google input")?.focus();
+    } else {
+      // Si el token ya no vale (caduca en 1 hora), hay que volver a pulsar el botón de Google.
+      // Con otros errores (p. ej. NOMBRE_NO_VALIDO) se sigue en el mismo paso para corregirlo.
+      if (credencialPendiente && datos.codigo === "GOOGLE_TOKEN_INVALIDO") { credencialPendiente = null; setTab("login"); }
+      avisoGoogle(datos.mensaje || "No se ha podido iniciar sesión con Google. Inténtalo de nuevo.");
+    }
+  };
+
+  if (googleForm) {
+    const campoNombre = googleForm.elements.nombre;
+    campoNombre.addEventListener("input", () => campoNombre.setCustomValidity(""));
+    googleForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!credencialPendiente) { setTab("login"); return; }
+      const nombre = campoNombre.value.trim();
+      if (nombre.length < 2) {   // «required» deja pasar un nombre hecho solo de espacios
+        campoNombre.setCustomValidity("Escribe tu nombre de usuario (mínimo 2 caracteres).");
+        campoNombre.reportValidity();
+        return;
+      }
+      const c = googleForm.elements;
+      entrarConGoogle(credencialPendiente, {
+        nombre,
+        mayorDe18: c.mayorDe18.checked,
+        aceptaPrivacidad: c.aceptaPrivacidad.checked,
+        aceptaConsentimiento: c.aceptaConsentimiento.checked
+      });
+    });
+  }
+  if (dlg) dlg.addEventListener("close", () => avisoGoogle(""));
+
+  // El script de Google solo se carga si hay ID de cliente (y no desde file://, que Google no admite)
+  if (googleBox && GOOGLE_CLIENT_ID && location.protocol !== "file:") {
+    const gsi = document.createElement("script");
+    gsi.src = "https://accounts.google.com/gsi/client";
+    gsi.async = true;
+    gsi.onload = () => {
+      window.google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: (respuesta) => entrarConGoogle(respuesta.credential, {})
+      });
+      googleBox.hidden = false;
+      window.google.accounts.id.renderButton(googleBox.querySelector("[data-google-btn]"), {
+        type: "standard", theme: "outline", size: "large", shape: "pill",
+        text: "continue_with", locale: "es", width: 300
+      });
+    };
+    document.head.appendChild(gsi);
   }
 
   /* =========================================================

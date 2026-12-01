@@ -310,6 +310,11 @@
           <svg class="icon"><use href="#i-info"/></svg><span>Correo o contraseña incorrectos.</span>
         </div>
 
+        <!-- Error de «Continuar con Google» (lo rellena main.js) -->
+        <div class="alert alert--error" role="alert" data-google-error hidden>
+          <svg class="icon"><use href="#i-info"/></svg><span></span>
+        </div>
+
         <!-- Iniciar sesión -->
         <form class="form" id="panel-login" role="tabpanel" aria-labelledby="tab-login"
               method="post" action="#" th:action="@{/login}" data-auth-form>
@@ -367,6 +372,36 @@
           </label>
           <button class="btn btn--green btn--block" type="submit">Crear cuenta</button>
         </form>
+
+        <!-- Crear cuenta con Google: solo la primera vez. main.js lo enseña cuando el backend responde
+             REGISTRO_GOOGLE_INCOMPLETO, y reenvía el token de Google con el nombre elegido y las casillas.
+             El nombre lo elige la persona: no se usa el de su cuenta de Google. -->
+        <form class="form" id="panel-google" role="tabpanel" aria-label="Crear cuenta con Google" hidden data-google-form>
+          <div class="field">
+            <label for="google-nombre">Nombre de usuario</label>
+            <input class="input" id="google-nombre" name="nombre" type="text" autocomplete="nickname" minlength="2" maxlength="60" placeholder="Ej: Lucía Martín" required>
+          </div>
+          <label class="check">
+            <input type="checkbox" name="mayorDe18" required>
+            <span>Soy mayor de 18 años</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" name="aceptaPrivacidad" required>
+            <span>Acepto las <a class="link" href="bases.html" th:href="@{/bases}" target="_blank" rel="noopener">bases del concurso</a> y el <a class="link" href="privacidad.html" th:href="@{/privacidad}" target="_blank" rel="noopener">aviso de privacidad</a>.</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" name="aceptaConsentimiento" required>
+            <span>Doy mi consentimiento para que se publique la foto de mi jersey en la web del concurso.</span>
+          </label>
+          <button class="btn btn--green btn--block" type="submit">Crear cuenta con Google</button>
+        </form>
+
+        <!-- «Continuar con Google»: sirve para entrar y para crear cuenta. Oculto hasta que main.js
+             carga el botón de Google (hace falta GOOGLE_CLIENT_ID en main.js). -->
+        <div class="auth__google" data-google hidden>
+          <p class="auth__or">o</p>
+          <div class="auth__google-btn" data-google-btn></div>
+        </div>
       </div>
     </div>
   </dialog>

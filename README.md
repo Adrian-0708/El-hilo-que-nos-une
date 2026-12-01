@@ -207,6 +207,17 @@ Los jerséis **no tienen nombre**: se identifican por su nº (`id`). En el panel
 - En el panel, «Borrar» pide confirmación en una ventana antes de enviar, y el buscador (`data-admin-search`) oculta las tarjetas que no coinciden.
 - La cuenta atrás de `fechas.html` cambia de fase sola según el calendario (`FASES` en `main.js`) y la línea de tiempo marca los hitos pasados y el siguiente según su `data-date`.
 
+### Continuar con Google
+
+La ventana de entrar / crear cuenta tiene un botón **«Continuar con Google»**, que sirve para entrar y para crear cuenta. Este botón ya habla con la API del backend (`POST /api/auth/google`, ver la sección 2 de la `GUIA.md` del backend):
+
+1. Google le da al navegador un *ID token* y `main.js` se lo manda al backend.
+2. Si la cuenta ya existe, el backend devuelve su JWT. `main.js` lo guarda en `sessionStorage` (`token`, `rol` y `usuario`) y pone el nombre en el menú del usuario.
+3. Si la cuenta es nueva, el backend responde `REGISTRO_GOOGLE_INCOMPLETO`. Entonces se ve `#panel-google`: la persona **elige su nombre de usuario** (no se usa el de su cuenta de Google) y marca las casillas (mayor de 18, bases y privacidad, consentimiento). Después se vuelve a mandar el mismo token con el nombre y las casillas. Si el nombre no vale (`NOMBRE_NO_VALIDO`: de 2 a 60 caracteres), el aviso aparece en ese mismo paso.
+4. «Cerrar sesión» borra el token.
+
+Para activarlo hay que poner el **ID de cliente** de Google Cloud en `GOOGLE_CLIENT_ID`, al principio de la sección «Continuar con Google» de `main.js`. Es público y tiene que ser el mismo que `GOOGLE_CLIENT_ID` del backend. Cómo crearlo: `GUIA.md` del backend. Mientras esté vacío, el botón no se ve. Con Live Server, abrid la web con `http://localhost:5500` (no `127.0.0.1`), que es el origen autorizado en Google. Así `main.js` llama al backend en `http://localhost:8080`.
+
 ---
 
 ## Personalización
@@ -215,6 +226,7 @@ Los jerséis **no tienen nombre**: se identifican por su nº (`id`). En el panel
 - **Fechas:** en `FASES` (`main.js`) y en los `data-date` de `fechas.html`.
 - **Añadir un patrocinador:** copiar el bloque `<a class="sponsor">` del pie de cada plantilla, con su web, y guardar el logo en `static/img/patrocinadores/`.
 - **Colores y estilos:** en `static/css/styles.css`. Los ajustes para móvil están en los bloques `@media (max-width: …)` de cada sección.
+- **Inicio de sesión con Google:** `GOOGLE_CLIENT_ID` en `main.js` (ver [Continuar con Google](#continuar-con-google)).
 
 ---
 
