@@ -836,20 +836,25 @@ main:has(> .sponsor-band:last-child) + .site-footer { margin-top: 0; }
    Rama de abeto con adornos (static/img/guirnalda.svg). Solo cuando sobra margen a los lados. Bajan por la página y se pierden en el pie.
    ========================================================= */
 main { position: relative; }
-.garland { display: none; }
-/* El ancho se adapta al margen libre (--gm): de 70px a 170px. */
-@media (min-width: 1330px) {
-  .garland {
-    --gm: calc((100vw - var(--container)) / 2);
-    --gw: clamp(70px, calc(var(--gm) - 30px), 170px);
-    display: block; position: absolute; top: 0; bottom: 0; z-index: 1; width: var(--gw);
-    pointer-events: none;
-    background: url("../img/guirnalda.svg") repeat-y 0 0 / 100% auto;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 120px, #000 calc(100% - 420px), transparent 100%);
-            mask-image: linear-gradient(to bottom, transparent 0, #000 120px, #000 calc(100% - 420px), transparent 100%);
-  }
-  .garland--left { left: calc(var(--gm) / 2 - var(--gw) / 2); }
-  .garland--right { right: calc(var(--gm) / 2 - var(--gw) / 2); transform: scaleX(-1); background-position: 0 calc(var(--gw) * 1.75); }
+main:has(> .garland) {
+  --gutter: clamp(32px, 5vw, 40px);
+}
+.garland {
+  --gm: max(0px, calc((100% - var(--container)) / 2));
+  --gw: clamp(34px, calc(var(--gm) - 6px), 170px);
+  position: absolute;
+  inset-block: 0;
+  z-index: 1;
+  width: var(--gw);
+  pointer-events: none;
+  background: url("../img/guirnalda.svg") repeat-y 0 0 / 100% auto;
+  mask-image: linear-gradient(to bottom, transparent, #000 48px, #000 92%, transparent);
+}
+.garland--left { left: max(0px, calc((var(--gm) - var(--gw)) / 2)); }
+.garland--right {
+  right: max(0px, calc((var(--gm) - var(--gw)) / 2));
+  transform: scaleX(-1);
+  background-position-y: calc(var(--gw) * 1.75);
 }
 /* Al cargar, las dos guirnaldas caen a la vez desde detrás de la cabecera:
    aceleran con la gravedad, dan un tirón al tensarse y rebotan cada vez menos. */
