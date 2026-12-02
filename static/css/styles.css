@@ -553,6 +553,16 @@ body { font-size: 1rem; }
 .dropzone__name:empty { display: none; }
 .upload-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 @media (max-width: 560px) { .upload-photos { grid-template-columns: 1fr; } }
+
+/* Tu candidatura (participar.html): el jersey ya presentado, en lugar del formulario */
+.mi-jersey { display: grid; gap: 16px; justify-items: start; }
+.mi-jersey .upload-photos { width: 100%; }
+.mi-jersey__foto { margin: 0; display: grid; gap: 6px; }
+.mi-jersey__foto img {
+  width: 100%; aspect-ratio: 4 / 5; object-fit: cover;
+  border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--paper);
+}
+.mi-jersey__foto figcaption { color: var(--muted); font-size: .9rem; }
 /* Con el formulario desactivado, el clic llega a la zona (y main.js puede pedir sesión). */
 .dropzone input:disabled { pointer-events: none; }
 
@@ -572,6 +582,34 @@ body { font-size: 1rem; }
 .card__votes strong { color: var(--red); font-size: 1.15rem; }
 .vote-btn.is-pop { animation: pop .4s ease; }
 @keyframes pop { 40% { transform: scale(1.1); } }
+
+/* Mi cuenta (cuenta.html) */
+.cuenta { display: grid; gap: 22px; max-width: 760px; margin-inline: auto; }
+.cuenta[hidden] { display: none; }
+.cuenta__head { display: grid; gap: 10px; }
+.cuenta .block .form { margin-top: 16px; }
+.cuenta .alert { margin-top: 14px; }
+.cuenta__nota { margin-top: 14px; color: var(--muted); font-size: .92rem; }
+.cuenta__peligro { border-color: rgba(153, 0, 0, .35); }
+.cuenta__peligro h2 { color: var(--red); }
+
+/* Ganadores (premios.html): una tarjeta por premio */
+.ganadores { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px; }
+.ganadores[hidden] { display: none; }
+.ganador.is-desierto .card__photo img { object-fit: contain; padding: 18%; opacity: .45; }
+
+/* Galería y voto (votar.html): marca «Tu voto» y botón para ver la foto de detrás */
+.card__photo { position: relative; }
+.card__mark {
+  position: absolute; left: 12px; top: 12px; z-index: 2;
+  padding: .3em .75em; border-radius: 999px; background: var(--gold); color: var(--red-deep);
+  font-weight: 700; font-size: .85rem;
+}
+.card__flip {
+  position: absolute; right: 12px; bottom: 12px; z-index: 2;
+  padding: .35em .85em; border: 0; border-radius: 999px; cursor: pointer;
+  background: rgba(255, 252, 246, .92); color: var(--green); font-weight: 600; font-size: .85rem;
+}
 
 .empty {
   display: grid; justify-items: center; gap: 14px; text-align: center;
@@ -766,8 +804,8 @@ main:has(> .sponsor-band:last-child) + .site-footer { margin-top: 0; }
 .footer__contact a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .sponsor { display: block; width: clamp(136px, 43vw, 190px); padding: 10px; border-radius: 12px; transition: background .2s; }
 .sponsor:hover { background: rgba(255, 246, 229, .06); }
-.footer__bottom { display: flex; padding-block: 22px 30px; border-top: 1px dashed rgba(255, 246, 229, .18); }
-.footer__links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.footer__bottom { display: flex; justify-content: center; padding-block: 22px 30px; border-top: 1px dashed rgba(255, 246, 229, .18); }
+.footer__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; }
 .footer__links a {
   text-decoration: underline dashed; text-decoration-color: rgba(255, 246, 229, .6);
   text-underline-offset: 6px; text-decoration-thickness: 1.5px;
@@ -836,7 +874,9 @@ main:has(> .garland) {
 /* =========================================================
    ENTRAR / CREAR CUENTA
    ========================================================= */
-.nav__auth { display: flex; align-items: center; }
+.nav__auth { display: flex; align-items: center; gap: 10px; }
+/* «Panel admin» (solo con la cuenta de admin): a la derecha del menú de usuario y en una sola línea */
+.nav__auth > [data-solo-admin] { order: 1; white-space: nowrap; }
 .user-menu { position: relative; }
 .user-menu__btn {
   display: flex; align-items: center; gap: 10px; padding: 4px 12px 4px 4px;
@@ -918,6 +958,8 @@ button.link { padding: 0; border: 0; background: none; font: inherit; cursor: po
 /* «Continuar con Google»: separador «o» y el botón (lo dibuja Google dentro de [data-google-btn]) */
 .auth__google { display: grid; gap: 12px; justify-items: center; }
 .auth__google-btn { min-height: 44px; }
+/* CAPTCHA del registro (Cloudflare Turnstile: 300 × 65 px) */
+.auth__captcha { display: flex; justify-content: center; min-height: 65px; }
 .auth__or { display: flex; align-items: center; gap: 12px; width: 100%; color: var(--muted); font-size: .85rem; }
 .auth__or::before, .auth__or::after { content: ""; flex: 1; border-top: 1.5px dashed var(--line); }
 /* Mientras se piden las casillas de la cuenta nueva, el botón de Google sobra */
@@ -936,7 +978,7 @@ button.link { padding: 0; border: 0; background: none; font: inherit; cursor: po
   padding: clamp(28px, 5vw, 48px); display: grid; justify-items: center; gap: 14px; text-align: center;
 }
 .center-card__logo { width: 170px; margin-bottom: 6px; }
-.center-card [data-state] { display: grid; justify-items: center; gap: 16px; width: 100%; }
+.center-card [data-state], .center-card [data-resultado] { display: grid; justify-items: center; gap: 16px; width: 100%; }
 .center-card .h2 { font-size: clamp(1.9rem, 4vw, 2.5rem); }
 .center-card .form { width: 100%; text-align: left; }
 .center-card__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 4px; }
@@ -946,22 +988,17 @@ button.link { padding: 0; border: 0; background: none; font: inherit; cursor: po
 }
 .success-mark .icon { width: 38px; height: 38px; }
 @media (prefers-reduced-motion: no-preference) {
-  [data-state="ok"]:not([hidden]) .success-mark { animation: pop-in .55s cubic-bezier(.3, 1.6, .5, 1); }
+  [data-state="ok"]:not([hidden]) .success-mark, [data-resultado]:not([hidden]) .success-mark { animation: pop-in .55s cubic-bezier(.3, 1.6, .5, 1); }
 }
 @keyframes pop-in { from { transform: scale(.4); opacity: 0; } }
 
 /* =========================================================
-   ADMINISTRACIÓN
+   ADMINISTRACIÓN (se entra con «Entrar» de la web: ya no hay página de acceso propia)
    ========================================================= */
-.admin-login { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
-.admin-login .center-card { margin: 0; width: 100%; max-width: 460px; }
-.admin-login .center-card__logo { width: 240px; }
 
 .admin-bar { position: sticky; top: 0; z-index: 50; background: var(--paper); border-bottom: 1px solid var(--line); }
 .admin-bar__inner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; min-height: 76px; padding-block: 8px; }
 .admin-bar__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-left: auto; }
-.admin-bar__user { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: .92rem; color: var(--muted); }
-.admin-bar__user .icon { width: 18px; height: 18px; }
 
 .admin { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 36px 90px; }
 .admin__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; }
@@ -976,6 +1013,20 @@ button.link { padding: 0; border: 0; background: none; font: inherit; cursor: po
 .admin-block__head h2 .icon { width: 26px; height: 26px; color: var(--gold-deep); }
 .admin-hint { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--red-tint); color: var(--red-deep); font-size: .92rem; }
 .admin-hint .icon { width: 16px; height: 16px; }
+
+/* Votos y sospechosos (admin) */
+.admin-sub { font-size: 1.2rem; margin: 26px 0 12px; }
+.admin-table .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .85rem; }
+.admin-table tr.is-anulado td { color: var(--muted); }
+.sospechosos { display: grid; gap: 16px; }
+.sospechoso { display: grid; gap: 10px; padding: 16px 18px; border: 1px solid rgba(153, 0, 0, .3); border-radius: var(--radius-sm); background: var(--paper); }
+.sospechoso__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.sospechoso__senales { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; color: var(--muted); font-size: .92rem; }
+.sospechoso .table-wrap { margin: 0; }
+
+/* Fechas del concurso (admin): 6 campos en rejilla y el botón debajo */
+.admin-fechas { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); align-items: end; }
+.admin-fechas .btn { grid-column: 1 / -1; justify-self: start; }
 
 /* Podio: las 4 categorías con el jersey elegido */
 .podium { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
@@ -1004,6 +1055,8 @@ form[data-winners] { display: flex; }
 .ajersey { display: flex; flex-direction: column; overflow: hidden; transition: box-shadow .2s; }
 .ajersey::before { z-index: 2; }
 .ajersey.is-winner { border-color: var(--gold-deep); box-shadow: 0 0 0 3px rgba(201, 143, 18, .35), var(--shadow); }
+.ajersey.is-retirado .ajersey__photos { opacity: .45; }
+.ajersey__retirado { padding: 8px 12px; border-radius: var(--radius-sm); background: var(--red-tint); color: var(--red-deep); font-size: .88rem; }
 .ajersey__photos { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--line); }
 .ajersey__photos img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: var(--cream-deep); }
 .ajersey__badges { position: absolute; left: 12px; top: 12px; z-index: 3; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1039,6 +1092,11 @@ form[data-winners] { display: flex; }
 .award__opt:has(input:checked) { background: var(--green); border-color: var(--green); color: var(--cream); }
 .award__opt:has(input:checked) .icon { color: var(--gold); }
 .award__opt--publico:has(input:checked) { background: var(--red); border-color: var(--red); }
+/* Botones «Premiar como» del panel admin (button con aria-pressed en vez de radio) */
+.award__opt[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: var(--cream); }
+.award__opt[aria-pressed="true"] .icon { color: var(--gold); }
+.award__opt--publico[aria-pressed="true"] { background: var(--red); border-color: var(--red); }
+.award__opt:disabled { opacity: .6; cursor: wait; }
 .admin-search { position: relative; width: min(100%, 340px); }
 .admin-search .icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); }
 .admin-search .input { padding-left: 2.5em; }
@@ -1056,6 +1114,8 @@ form[data-winners] { display: flex; }
 .confirm__icon .icon { width: 30px; height: 30px; }
 .confirm h2 { font-size: 1.6rem; }
 .confirm__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
+.confirm__motivo { width: 100%; text-align: left; }
+.confirm__motivo textarea { resize: vertical; min-height: 4.5em; }
 
 /* El hilo pasa por encima de las guirnaldas. */
 .thread { position: relative; z-index: 2; }

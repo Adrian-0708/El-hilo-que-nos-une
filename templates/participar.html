@@ -78,19 +78,22 @@
             <svg class="icon"><use href="#i-user"/></svg> Entrar
           </button>
           <!-- Con sesión: menú del usuario (${usuario} con nombre y email) -->
+          <!-- Solo con la cuenta de administración (main.js, pintarSesion) -->
+          <a class="btn btn--green btn--sm" href="admin.html" th:href="@{/admin}" data-solo-admin hidden><svg class="icon"><use href="#i-lock"/></svg>Panel admin</a>
           <div class="user-menu" data-auth="user" th:if="${usuario != null}" hidden th:hidden="${false}">
             <button class="user-menu__btn" type="button" aria-haspopup="true" aria-expanded="false">
-              <span class="avatar" th:text="${#strings.toUpperCase(#strings.substring(usuario.nombre, 0, 1))}">L</span>
-              <span class="user-menu__name" th:text="${usuario.nombre}">Lucía</span>
+              <span class="avatar" th:text="${#strings.toUpperCase(#strings.substring(usuario.nombre, 0, 1))}"></span>
+              <span class="user-menu__name" th:text="${usuario.nombre}"></span>
               <svg class="icon user-menu__chev"><use href="#i-chev"/></svg>
             </button>
             <div class="dropdown" role="menu">
               <div class="dropdown__head">
-                <strong th:text="${usuario.nombre}">Lucía Martín</strong>
-                <span th:text="${usuario.email}">lucia@correo.com</span>
+                <strong th:text="${usuario.nombre}"></strong>
+                <span th:text="${usuario.email}"></span>
               </div>
-              <a class="dropdown__item" role="menuitem" href="participar.html" th:href="@{/participar}"><svg class="icon"><use href="#i-upload"/></svg>Presentar mi jersey</a>
+              <a class="dropdown__item" role="menuitem" data-no-admin href="participar.html" th:href="@{/participar}"><svg class="icon"><use href="#i-upload"/></svg>Presentar mi jersey</a>
               <a class="dropdown__item" role="menuitem" href="votar.html" th:href="@{/votar}"><svg class="icon"><use href="#i-heart"/></svg>Votar</a>
+              <a class="dropdown__item" role="menuitem" href="cuenta.html" th:href="@{/cuenta}"><svg class="icon"><use href="#i-user"/></svg>Mi cuenta</a>
               <form method="post" action="#" th:action="@{/logout}" data-logout>
                 <button class="dropdown__item dropdown__item--danger" type="submit" role="menuitem"><svg class="icon"><use href="#i-logout"/></svg>Cerrar sesión</button>
               </form>
@@ -150,11 +153,11 @@
       </div>
 
       <!-- ===== FORMULARIO DE CANDIDATURA =====
-           POST /participar · multipart/form-data
-           Campos: fotoDelantera, fotoTrasera (MultipartFile), aceptaBases, confirmaRequisitos
+           main.js lo manda a la API: POST /api/jerseys · multipart/form-data · Authorization: Bearer <token>
+           Campos: foto (delante), fotoTrasera (detrás) (MultipartFile). aceptaBases y confirmaRequisitos solo se comprueban aquí.
            Los datos del participante salen de su cuenta (usuario en sesión).
            Sin sesión, al elegir una foto, soltarla o enviar, se abre la ventana de entrar / crear cuenta (main.js).
-           ${inscripcionAbierta} (boolean) activa el formulario. Sin él, queda desactivado. -->
+           main.js pregunta GET /api/fase: solo con fase SUBIDA activa el formulario. Si no, queda desactivado. -->
       <section class="form-panel stitched reveal" aria-labelledby="form-title">
         <div class="form-panel__head">
           <span class="eyebrow"><svg class="icon"><use href="#i-star"/></svg>Del 6 al 10 de diciembre</span>
@@ -162,20 +165,47 @@
           <p class="muted">Sube una foto de la parte de delante y otra de la parte de detrás de tu jersey.</p>
         </div>
 
-        <div class="notice" th:unless="${inscripcionAbierta}" style="margin-bottom:22px">
+        <div class="notice" th:unless="${inscripcionAbierta}" style="margin-bottom:22px" data-participar-cerrado>
           <svg class="icon"><use href="#i-lock"/></svg>
-          <p><strong>Las inscripciones todavía no están abiertas.</strong> Hasta que se active la recepción y se publique el aviso de privacidad, este formulario no envía ni guarda ningún dato.</p>
+          <p><strong>Las inscripciones todavía no están abiertas.</strong> Podrás presentar tu jersey del 6 de diciembre a las 12:00 al 10 de diciembre a las 12:00.</p>
         </div>
 
-        <div class="alert alert--ok" th:if="${mensaje}" role="status" hidden th:hidden="${false}">
+        <div class="alert alert--ok" th:if="${mensaje}" role="status" hidden th:hidden="${false}" data-participar-ok>
           <svg class="icon"><use href="#i-check"/></svg><span th:text="${mensaje}">¡Candidatura recibida!</span>
         </div>
-        <div class="alert alert--error" th:if="${error}" role="alert" hidden th:hidden="${false}">
+        <div class="alert alert--error" th:if="${error}" role="alert" hidden th:hidden="${false}" data-participar-error>
           <svg class="icon"><use href="#i-info"/></svg><span th:text="${error}">No se pudo enviar la candidatura.</span>
         </div>
 
+        <!-- Tu candidatura: main.js la rellena con GET /api/jerseys/mios (solo con sesión).
+             Con un jersey APROBADO se enseña aquí y se oculta el formulario (un jersey por persona).
+             Si el admin retiró el anterior, se avisa con el motivo y se puede presentar otro. -->
+        <div class="mi-jersey" data-mi-jersey hidden>
+          <span class="tag tag--gold"><svg class="icon"><use href="#i-check"/></svg>Candidatura presentada</span>
+          <div class="upload-photos">
+            <figure class="mi-jersey__foto">
+              <img data-mi-jersey-delante alt="Tu jersey por delante" loading="lazy" decoding="async">
+              <figcaption>Delante</figcaption>
+            </figure>
+            <figure class="mi-jersey__foto">
+              <img data-mi-jersey-detras alt="Tu jersey por detrás" loading="lazy" decoding="async">
+              <figcaption>Detrás</figcaption>
+            </figure>
+          </div>
+          <p class="muted">Jersey nº <strong data-mi-jersey-id></strong> · presentado el <span data-mi-jersey-fecha></span>.
+            Ya participas en el concurso: solo se admite un jersey por persona.</p>
+        </div>
+        <div class="notice" data-solo-admin hidden style="margin-bottom:22px">
+          <svg class="icon"><use href="#i-info"/></svg>
+          <p><strong>Estás con la cuenta de administración.</strong> No participa en el concurso: no puede presentar jersey.</p>
+        </div>
+        <div class="notice" data-mi-jersey-retirado hidden style="margin-bottom:22px">
+          <svg class="icon"><use href="#i-info"/></svg>
+          <p><strong>Hemos retirado tu jersey anterior.</strong> Motivo: <span data-mi-jersey-motivo></span>. Puedes presentar otro.</p>
+        </div>
+
         <form class="form" method="post" enctype="multipart/form-data" action="#" th:action="@{/participar}"
-              data-requires-auth="Inicia sesión o crea una cuenta para presentar tu jersey.">
+              data-requires-auth="Inicia sesión o crea una cuenta para presentar tu jersey." data-participar-form>
           <fieldset disabled th:disabled="${inscripcionAbierta != true}">
             <legend class="visually-hidden">Fotos del jersey</legend>
 
@@ -183,20 +213,20 @@
               <div class="field">
                 <span class="label">Parte de delante <span class="req">*</span></span>
                 <label class="dropzone">
-                  <input type="file" name="fotoDelantera" accept="image/jpeg, image/png, image/webp" required>
+                  <input type="file" name="foto" accept="image/jpeg, image/png" required>
                   <span class="dropzone__icon"><svg class="icon"><use href="#i-upload"/></svg></span>
                   <strong>Foto de delante</strong>
-                  <small>Arrastra la imagen o haz clic<br>JPG, PNG o WEBP</small>
+                  <small>Arrastra la imagen o haz clic<br>JPG o PNG · máx. 10 MB</small>
                   <span class="dropzone__name"></span>
                 </label>
               </div>
               <div class="field">
                 <span class="label">Parte de detrás <span class="req">*</span></span>
                 <label class="dropzone">
-                  <input type="file" name="fotoTrasera" accept="image/jpeg, image/png, image/webp" required>
+                  <input type="file" name="fotoTrasera" accept="image/jpeg, image/png" required>
                   <span class="dropzone__icon"><svg class="icon"><use href="#i-upload"/></svg></span>
                   <strong>Foto de detrás</strong>
-                  <small>Arrastra la imagen o haz clic<br>JPG, PNG o WEBP</small>
+                  <small>Arrastra la imagen o haz clic<br>JPG o PNG · máx. 10 MB</small>
                   <span class="dropzone__name"></span>
                 </label>
               </div>
@@ -213,7 +243,7 @@
 
             <button class="btn btn--red btn--block" type="submit">
               <svg class="icon"><use href="#i-upload"/></svg>
-              <span th:text="${inscripcionAbierta} ? 'Enviar candidatura' : 'Envío aún no disponible'">Envío aún no disponible</span>
+              <span th:text="${inscripcionAbierta} ? 'Enviar candidatura' : 'Envío aún no disponible'" data-participar-boton>Envío aún no disponible</span>
             </button>
           </fieldset>
         </form>
@@ -259,16 +289,17 @@
     <div class="container footer__bottom">
       <nav class="footer__links" aria-label="Legal">
         <a href="bases.html" th:href="@{/bases}">Términos y condiciones</a>
+        <a href="privacidad.html" th:href="@{/privacidad}">Política de privacidad</a>
       </nav>
     </div>
   </footer>
 
   <!-- ===== VENTANA ENTRAR / CREAR CUENTA =====
-       Entrar:   POST /login    (username = correo, password, remember-me)  → Spring Security
-       Registro: POST /registro (nombre, email, password, password2, mayorEdad, aceptaBases)
-       Si el login falla (/?error) la ventana se abre sola. -->
-  <dialog class="modal" id="auth" aria-labelledby="auth-title"
-          th:attr="data-auto-open=${param.error != null ? 'login' : ''}">
+       Los formularios no se envían: main.js habla con la API del backend.
+       Entrar:   POST /api/auth/login    { email, password } → JWT. Con «Recordarme» la sesión sigue al cerrar el navegador.
+       Registro: POST /api/auth/registro { nombre, email, password, mayorDe18, aceptaPrivacidad, aceptaConsentimiento, captchaToken }
+                 La cuenta queda sin activar hasta que se abre el enlace del correo. -->
+  <dialog class="modal" id="auth" aria-labelledby="auth-title">
     <div class="auth">
       <aside class="auth__art" aria-hidden="true">
         <img class="auth__logo" src="../static/img/logo.png" th:src="@{/img/logo.png}" alt="" width="1000" height="346" loading="lazy" decoding="async">
@@ -284,21 +315,19 @@
           <button class="tabs__btn" type="button" role="tab" id="tab-registro" aria-controls="panel-registro" aria-selected="false" data-tab="registro">Crear cuenta</button>
         </div>
 
-        <div class="alert alert--error" th:if="${param.error}" role="alert" hidden th:hidden="${false}">
-          <svg class="icon"><use href="#i-info"/></svg><span>Correo o contraseña incorrectos.</span>
-        </div>
-
-        <!-- Error de «Continuar con Google» (lo rellena main.js) -->
-        <div class="alert alert--error" role="alert" data-google-error hidden>
+        <!-- Avisos de entrar, crear cuenta y «Continuar con Google» (los rellena main.js) -->
+        <div class="alert alert--error" role="alert" data-auth-error hidden>
           <svg class="icon"><use href="#i-info"/></svg><span></span>
+        </div>
+        <div class="alert alert--ok" role="status" data-auth-ok hidden>
+          <svg class="icon"><use href="#i-check"/></svg><span></span>
         </div>
 
         <!-- Iniciar sesión -->
-        <form class="form" id="panel-login" role="tabpanel" aria-labelledby="tab-login"
-              method="post" action="#" th:action="@{/login}" data-auth-form>
+        <form class="form" id="panel-login" role="tabpanel" aria-labelledby="tab-login" action="#" data-login-form>
           <div class="field">
             <label for="login-email">Correo electrónico</label>
-            <input class="input" id="login-email" name="username" type="email" autofocus autocomplete="username" placeholder="tu@correo.com" required>
+            <input class="input" id="login-email" name="email" type="email" autofocus autocomplete="username" placeholder="tu@correo.com" required>
           </div>
           <div class="field">
             <label for="login-pw">Contraseña</label>
@@ -308,46 +337,51 @@
             </div>
           </div>
           <div class="form__inline">
-            <label class="check"><input type="checkbox" name="remember-me"><span>Recordarme</span></label>
+            <label class="check"><input type="checkbox" name="recordar"><span>Recordarme</span></label>
             <a class="link" href="recuperar.html" th:href="@{/recuperar}">¿Has olvidado la contraseña?</a>
           </div>
           <button class="btn btn--red btn--block" type="submit">Entrar</button>
         </form>
 
         <!-- Crear cuenta -->
-        <form class="form" id="panel-registro" role="tabpanel" aria-labelledby="tab-registro" hidden
-              method="post" action="#" th:action="@{/registro}" data-auth-form>
+        <form class="form" id="panel-registro" role="tabpanel" aria-labelledby="tab-registro" hidden action="#" data-registro-form>
           <div class="form__row">
             <div class="field">
               <label for="reg-nombre">Nombre y apellidos</label>
-              <input class="input" id="reg-nombre" name="nombre" type="text" autocomplete="name" maxlength="80" placeholder="Ej: Lucía Martín" required>
+              <input class="input" id="reg-nombre" name="nombre" type="text" autocomplete="name" minlength="2" maxlength="60" placeholder="Ej: Lucía Martín" required>
             </div>
             <div class="field">
               <label for="reg-email">Correo electrónico</label>
-              <input class="input" id="reg-email" name="email" type="email" autocomplete="email" placeholder="tu@correo.com" required>
+              <input class="input" id="reg-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="tu@correo.com" required>
             </div>
           </div>
           <div class="form__row">
             <div class="field">
               <label for="reg-pw">Contraseña</label>
               <div class="pw">
-                <input class="input" id="reg-pw" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="Mín. 8 caracteres" required>
+                <input class="input" id="reg-pw" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Mín. 8 caracteres" required>
                 <button class="pw__toggle" type="button" data-toggle-pw aria-label="Mostrar contraseña"><svg class="icon"><use href="#i-eye"/></svg></button>
               </div>
             </div>
             <div class="field">
               <label for="reg-pw2">Repetir contraseña</label>
-              <input class="input" id="reg-pw2" name="password2" type="password" autocomplete="new-password" minlength="8" placeholder="••••••••" required>
+              <input class="input" id="reg-pw2" name="password2" type="password" autocomplete="new-password" minlength="8" maxlength="72" placeholder="••••••••" required>
             </div>
           </div>
           <label class="check">
-            <input type="checkbox" name="mayorEdad" value="true" required>
+            <input type="checkbox" name="mayorDe18" required>
             <span>Soy mayor de 18 años</span>
           </label>
           <label class="check">
-            <input type="checkbox" name="aceptaBases" value="true" required>
-            <span>Acepto las <a class="link" href="bases.html" th:href="@{/bases}" target="_blank" rel="noopener">bases del concurso</a> y el <a class="link" href="privacidad.html" th:href="@{/privacidad}" target="_blank" rel="noopener">aviso de privacidad</a>.</span>
+            <input type="checkbox" name="aceptaPrivacidad" required>
+            <span>Acepto las <a class="link" href="bases.html" th:href="@{/bases}" target="_blank" rel="noopener">bases del concurso</a> y la <a class="link" href="privacidad.html" th:href="@{/privacidad}" target="_blank" rel="noopener">política de privacidad</a>.</span>
           </label>
+          <label class="check">
+            <input type="checkbox" name="aceptaConsentimiento" required>
+            <span>Doy mi consentimiento para que se publique la foto de mi jersey en la web del concurso.</span>
+          </label>
+          <!-- CAPTCHA (Cloudflare Turnstile). main.js lo pinta aquí si TURNSTILE_SITEKEY tiene valor. -->
+          <div class="auth__captcha" data-captcha hidden></div>
           <button class="btn btn--green btn--block" type="submit">Crear cuenta</button>
         </form>
 
@@ -365,7 +399,7 @@
           </label>
           <label class="check">
             <input type="checkbox" name="aceptaPrivacidad" required>
-            <span>Acepto las <a class="link" href="bases.html" th:href="@{/bases}" target="_blank" rel="noopener">bases del concurso</a> y el <a class="link" href="privacidad.html" th:href="@{/privacidad}" target="_blank" rel="noopener">aviso de privacidad</a>.</span>
+            <span>Acepto las <a class="link" href="bases.html" th:href="@{/bases}" target="_blank" rel="noopener">bases del concurso</a> y la <a class="link" href="privacidad.html" th:href="@{/privacidad}" target="_blank" rel="noopener">política de privacidad</a>.</span>
           </label>
           <label class="check">
             <input type="checkbox" name="aceptaConsentimiento" required>
