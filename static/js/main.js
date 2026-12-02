@@ -11,15 +11,15 @@
      Las fechas buenas salen de GET /api/fase (las pone el admin) y «ahora» es la hora del servidor, no la del
      ordenador de quien visita: si su reloj va mal o está en otra zona horaria, la cuenta atrás no se desajusta.
      Todo se enseña en hora de Madrid (timeZone "Europe/Madrid").
-     Mientras llega la respuesta, o si la API no contesta, se usan estas (calendario de las bases, 12:00 h
+     Mientras llega la respuesta, o si la API no contesta, se usan estas (calendario de las bases, 10:00 h
      peninsular; en diciembre, UTC+1). Ver sincronizarCalendario() más abajo. */
   const calendario = {
-    inicioSubida: "2026-12-06T12:00:00+01:00",
-    finSubida: "2026-12-10T12:00:00+01:00",
-    inicioVotacion: "2026-12-10T12:00:00+01:00",
-    finVotacion: "2026-12-13T12:00:00+01:00",
-    finJurado: "2026-12-14T12:00:00+01:00",
-    publicacionResultados: "2026-12-16T12:00:00+01:00"
+    inicioSubida: "2026-12-06T10:00:00+01:00",
+    finSubida: "2026-12-10T10:00:00+01:00",
+    inicioVotacion: "2026-12-10T10:00:00+01:00",
+    finVotacion: "2026-12-13T10:00:00+01:00",
+    finJurado: "2026-12-14T10:00:00+01:00",
+    publicacionResultados: "2026-12-16T10:00:00+01:00"
   };
   let desfaseReloj = 0;   // ms que hay que sumar al reloj del navegador para tener la hora del servidor
   const ahora = () => new Date(Date.now() + desfaseReloj);
@@ -77,7 +77,7 @@
   /* ---------- Cuenta atrás ----------
      [data-countdown] con [data-d] [data-h] [data-m] [data-s]. Junto a él (en el mismo contenedor):
        [data-cd-label] → qué se cuenta. Si además hay [data-cd-fecha], el texto va sin «en» y la fecha
-       del plazo aparece ahí («Las inscripciones abren el 6 de diciembre, 12:00»); si no, «… abren en». */
+       del plazo aparece ahí («Las inscripciones abren el 6 de diciembre, 10:00»); si no, «… abren en». */
   const pad = (n) => String(n).padStart(2, "0");
 
   const cuentasAtras = [...document.querySelectorAll("[data-countdown]")].map((cd) => {
@@ -1318,12 +1318,12 @@
     const comoUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute);
     return Math.round((comoUtc - fecha.getTime()) / 60000);
   };
-  // "2026-12-06T11:00:00Z" → "2026-12-06T12:00" (valor del input)
+  // "2026-12-06T09:00:00Z" → "2026-12-06T10:00" (valor del input)
   const aHoraEspana = (iso) => {
     const f = new Date(iso);
     return new Date(f.getTime() + desfaseMadrid(f) * 60000).toISOString().slice(0, 16);
   };
-  // "2026-12-06T12:00" (valor del input) → "2026-12-06T11:00:00.000Z". Se calcula dos veces
+  // "2026-12-06T10:00" (valor del input) → "2026-12-06T09:00:00.000Z". Se calcula dos veces
   // por si la fecha cae justo en un cambio de hora.
   const desdeHoraEspana = (valor) => {
     const comoUtc = new Date(valor.slice(0, 16) + ":00Z").getTime();

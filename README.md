@@ -27,10 +27,10 @@ Todas las fechas son de diciembre de 2026, en horario peninsular español.
 
 | Fase | Fecha | Qué pasa |
 |------|-------|----------|
-| **Inscripción** | Del 6 al 10 de diciembre (12:00 h) | Se suben las fotos del jersey. |
-| **Votación popular** | Del 10 (12:00 h) al 13 de diciembre (12:00 h) | El público vota: un voto por persona. |
-| **Jurado** | Del 13 al 14 de diciembre (12:00 h) | El jurado elige a los otros tres ganadores. |
-| **Aviso** | 14 de diciembre, desde las 12:00 h | Se avisa en privado a las cuatro personas seleccionadas. |
+| **Inscripción** | Del 6 al 10 de diciembre (10:00 h) | Se suben las fotos del jersey. |
+| **Votación popular** | Del 10 (10:00 h) al 13 de diciembre (10:00 h) | El público vota: un voto por persona. |
+| **Jurado** | Del 13 al 14 de diciembre (10:00 h) | El jurado elige a los otros tres ganadores. |
+| **Aviso** | 14 de diciembre, desde las 10:00 h | Se avisa en privado a las cuatro personas seleccionadas. |
 | **Entrega** | Miércoles 16 de diciembre, 11:30 h | Entrega de premios, anuncio de las categorías y sorteo presencial en Victoria FP. |
 
 **Categorías:** El más navideño, El más creativo u original y El más extravagante (jurado), y El favorito del público (votación). Primero se decide el favorito del público y después el jurado elige a los otros tres entre las candidaturas restantes: cada participante solo puede ganar una categoría.
@@ -192,7 +192,7 @@ Esto es lo que las plantillas esperan del backend.
 | `jerseys` | Votar | Lista de jerséis: `id`, `imagenDelanteraUrl`, `votos`. **Anónimo:** no enviar a esta vista ningún dato del participante |
 | `jerseys` | Admin | Lista de jerséis: `id`, `autor`, `autorId`, `autorEmail`, `imagenDelanteraUrl`, `imagenTraseraUrl`, `votos`, `fechaSubida` |
 | `totalVotos`, `ganadores`, `masVotado` | Admin | Total de votos; ganadores actuales (`navideno`, `creativo`, `extravagante`, `publico`: id o `null`); jersey más votado (opcional) |
-| `finSubida` / `finSubidaTexto` | Inicio | Cierre de la subida para la cuenta atrás (ISO y texto). Por defecto, 10 de diciembre a las 12:00 |
+| `finSubida` / `finSubidaTexto` | Inicio | Cierre de la subida para la cuenta atrás (ISO y texto). Por defecto, 10 de diciembre a las 10:00 |
 | `fechaEntregaTexto` | Premios, fechas | Fecha del acto. Si falta: «Fecha pendiente de confirmar» |
 | `mensaje` / `error` | Participar, votar, admin, cuenta | Avisos de éxito o error tras un envío |
 
