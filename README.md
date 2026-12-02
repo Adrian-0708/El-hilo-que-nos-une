@@ -58,11 +58,11 @@ Las bases completas están en `templates/bases.html` y en `static/docs/bases-con
 | `fechas.html` | `/fechas` | Cuenta atrás y línea de tiempo con las fases del concurso. |
 | `bases.html` | `/bases` | Bases legales completas, con índice y descarga en PDF. |
 | `privacidad.html` | `/privacidad` | Aviso de privacidad (pendiente de publicar por la organización). |
-| `verificar.html` | `/verificar?token=…` | Enlace del correo de verificación: botón «Verificar cuenta» y mensaje «¡Cuenta verificada!». |
+| `verificacion.html` | `/verificacion.html?resultado=…` | Adonde redirige el backend tras abrir el enlace del correo (`ok`, `caducado` o `invalido`): «¡Cuenta verificada!» o, si el enlace no vale, un campo para pedir otro correo. |
 | `recuperar.html` | `/recuperar` | «¿Has olvidado la contraseña?»: pide el correo y muestra «Revisa tu correo». |
-| `restablecer.html` | `/restablecer?token=…` | Enlace del correo de recuperación: contraseña nueva y mensaje «¡Contraseña cambiada!». |
-| `admin-login.html` | `/admin/login` | Acceso al panel con usuario y contraseña. |
-| `admin.html` | `/admin` | Panel de administración: buscador por participante o nº, elegir ganadores y borrar jerséis (con confirmación). |
+| `restablecer-password.html` | `/restablecer-password.html?token=…` | Enlace del correo de recuperación (1 hora, un solo uso): contraseña nueva y «¡Contraseña cambiada!», o «Este enlace no vale» con el botón para pedir otro. |
+| `cuenta.html` | `/cuenta` | Mi cuenta: cambiar la contraseña y borrar la cuenta (con sesión). |
+| `admin.html` | `/admin` | Panel de administración: fechas del concurso, jerséis (buscador y retirar con motivo) y ganadores. Sin página de acceso propia: se entra con «Entrar» y la cuenta de admin va directa al panel. La cuenta de admin no participa (ni sube jersey, ni vota, ni se puede borrar). |
 
 Todas las páginas públicas comparten la cabecera con el menú y el botón **Entrar**, la ventana de iniciar sesión / crear cuenta, el menú de usuario, las guirnaldas de los márgenes y el pie con el contacto de Victoria FP, sus redes y el patrocinador. Las dos páginas de administración tienen su propia cabecera.
 
@@ -117,10 +117,10 @@ El-hilo-que-nos-une/
 │   ├── fechas.html
 │   ├── bases.html
 │   ├── privacidad.html
-│   ├── verificar.html
+│   ├── verificacion.html
 │   ├── recuperar.html
-│   ├── restablecer.html
-│   ├── admin-login.html
+│   ├── restablecer-password.html
+│   ├── cuenta.html
 │   └── admin.html
 └── README.md
 ```
@@ -158,12 +158,13 @@ Esto es lo que las plantillas esperan del backend.
 | `GET` | `/fechas` | Fechas |
 | `GET` | `/bases` | Bases legales |
 | `GET` | `/privacidad` | Aviso de privacidad |
-| `POST` | `/login` | Inicio de sesión (Spring Security) |
-| `POST` | `/registro` | Alta de usuario |
-| `POST` | `/logout` | Cerrar sesión |
-| `GET` · `POST` | `/verificar` | Verificar la cuenta (`token` en la URL del correo) |
-| `GET` · `POST` | `/recuperar` | Pedir el enlace para cambiar la contraseña |
-| `GET` · `POST` | `/restablecer` | Poner la contraseña nueva (`token` en la URL del correo) |
+| `POST` | `/api/auth/login` | Inicio de sesión: devuelve el JWT (lo llama `main.js`) |
+| `POST` | `/api/auth/registro` | Alta de usuario (lo llama `main.js`) |
+| — | — | Cerrar sesión: `main.js` borra el JWT, no llama al backend |
+| `GET` | `/api/auth/verificar?token=…` | Enlace del correo: el backend activa la cuenta y redirige a `/verificacion.html?resultado=…` |
+| `POST` | `/api/auth/reenviar-verificacion` | Pedir otro correo de activación (lo llama `main.js`) |
+| `POST` | `/api/auth/olvide-password` | Pedir el enlace para cambiar la contraseña (lo llama `main.js`) |
+| `POST` | `/api/auth/restablecer-password` | Poner la contraseña nueva con el `token` del enlace del correo (lo llama `main.js`) |
 | `GET` | `/admin/login` | Acceso de administración |
 | `POST` | `/admin/login` | Inicio de sesión de administración (Spring Security, rol ADMIN) |
 | `GET` | `/admin` | Panel de administración (solo rol ADMIN) |
@@ -193,7 +194,6 @@ Esto es lo que las plantillas esperan del backend.
 | `totalVotos`, `ganadores`, `masVotado` | Admin | Total de votos; ganadores actuales (`navideno`, `creativo`, `extravagante`, `publico`: id o `null`); jersey más votado (opcional) |
 | `finSubida` / `finSubidaTexto` | Inicio | Cierre de la subida para la cuenta atrás (ISO y texto). Por defecto, 10 de diciembre a las 12:00 |
 | `fechaEntregaTexto` | Premios, fechas | Fecha del acto. Si falta: «Fecha pendiente de confirmar» |
-| `verificada` / `enviado` / `cambiada` | Verificar, recuperar, restablecer | `true` muestra el mensaje de éxito de cada página |
 | `mensaje` / `error` | Participar, votar, admin, cuenta | Avisos de éxito o error tras un envío |
 
 Los jerséis **no tienen nombre**: se identifican por su nº (`id`). En el panel se distinguen por nº, fecha de subida y fotos, y el buscador filtra por nombre del participante o por nº. Cada participante (`autorId`) solo puede ganar una categoría: el panel lo avisa, pero conviene comprobarlo también en el servidor.
